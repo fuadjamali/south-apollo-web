@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createTeamMember, updateTeamMember, deleteTeamMember } from "@/lib/teamMembers";
+import { requireAdmin } from "@/lib/adminAuth";
 
 function readForm(formData) {
   return {
@@ -30,6 +31,7 @@ function redirectPath(returnTeam, error) {
 }
 
 export async function createTeamMemberAction(formData) {
+  await requireAdmin();
   const data = readForm(formData);
   const returnTeam = formData.get("returnTeam")?.toString() || "";
   if (!data.personId || !data.teamId) return;
@@ -51,6 +53,7 @@ export async function createTeamMemberAction(formData) {
 }
 
 export async function updateTeamMemberAction(id, formData) {
+  await requireAdmin();
   const data = readForm(formData);
   const returnTeam = formData.get("returnTeam")?.toString() || "";
   if (!data.personId || !data.teamId) return;
@@ -72,6 +75,7 @@ export async function updateTeamMemberAction(id, formData) {
 }
 
 export async function deleteTeamMemberAction(formData) {
+  await requireAdmin();
   const id = formData.get("id");
   if (!id) return;
   const returnTeam = formData.get("returnTeam")?.toString() || "";

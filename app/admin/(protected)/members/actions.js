@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createMember, updateMember, deleteMember, updateMemberPassword } from "@/lib/members";
+import { requireAdmin } from "@/lib/adminAuth";
 
 const VALID_STATUSES = ["Active", "Expired", "Suspended"];
 
@@ -26,6 +27,7 @@ function readForm(formData) {
 }
 
 export async function createMemberAction(formData) {
+  await requireAdmin();
   const data = readForm(formData);
   if (!data.memberId || !data.firstName || !data.lastName) return;
 
@@ -36,6 +38,7 @@ export async function createMemberAction(formData) {
 }
 
 export async function updateMemberAction(id, formData) {
+  await requireAdmin();
   const data = readForm(formData);
   if (!data.memberId || !data.firstName || !data.lastName) return;
 
@@ -49,6 +52,7 @@ export async function updateMemberAction(id, formData) {
 // request-a-link flow in lib/members.js's createPasswordResetToken, since the admin is
 // already authenticated and doesn't need to prove they own the member's email.
 export async function setMemberPasswordAction(id, prevState, formData) {
+  await requireAdmin();
   const newPassword = formData.get("newPassword")?.toString() || "";
 
   if (newPassword.length < 8) {
@@ -63,6 +67,7 @@ export async function setMemberPasswordAction(id, prevState, formData) {
 }
 
 export async function deleteMemberAction(formData) {
+  await requireAdmin();
   const id = formData.get("id");
   if (!id) return;
 

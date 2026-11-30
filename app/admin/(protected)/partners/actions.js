@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createPartner, updatePartner, deletePartner, getPartner } from "@/lib/partners";
 import { uploadImage, deleteImage } from "@/lib/blob";
+import { requireAdmin } from "@/lib/adminAuth";
 
 const VALID_STATUSES = ["Active", "Inactive"];
 
@@ -21,6 +22,7 @@ function readForm(formData) {
 }
 
 export async function createPartnerAction(formData) {
+  await requireAdmin();
   const data = readForm(formData);
   if (!data.name) return;
 
@@ -34,6 +36,7 @@ export async function createPartnerAction(formData) {
 }
 
 export async function updatePartnerAction(id, formData) {
+  await requireAdmin();
   const data = readForm(formData);
   if (!data.name) return;
 
@@ -54,6 +57,7 @@ export async function updatePartnerAction(id, formData) {
 }
 
 export async function deletePartnerAction(formData) {
+  await requireAdmin();
   const id = formData.get("id");
   if (!id) return;
 

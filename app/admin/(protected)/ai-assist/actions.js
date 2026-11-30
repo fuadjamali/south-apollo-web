@@ -3,8 +3,10 @@
 import { generateContent } from "@/lib/ai";
 import { isModuleEnabled } from "@/lib/plan";
 import { getBusinessInfo } from "@/lib/businessInfo";
+import { requireAdmin } from "@/lib/adminAuth";
 
 export async function generateAIContentAction(prevState, formData) {
+  await requireAdmin();
   // Server-side check regardless of whether the calling form already hides the button for
   // this deployment's plan — the same defense-in-depth reasoning as every other gated action.
   if (!(await isModuleEnabled("ai"))) {

@@ -8,10 +8,12 @@ import { fetchJafzbiz, forgetJafzbiz, problemText } from "@/lib/jafzbiz";
 import { bookingApiBase, checkApiUrl, keyToUse, summarise } from "@/lib/jafzbizRules";
 import { getSavedSecret, removeJafzbizKey, requestJafzbizRefresh, saveJafzbizSettings } from "@/lib/jafzbizSettings";
 import { checkBookingAccess } from "@/lib/jafzbizBookingCheck";
+import { requireAdmin } from "@/lib/adminAuth";
 
 const text = (formData, name) => formData.get(name)?.toString().trim() || "";
 
 export async function jafzbizAction(formData) {
+  await requireAdmin();
   // Checked here and not only on the page: an action can be called without ever opening it.
   const session = await getServerSession(authOptions);
   if (!session?.user) return { error: "Log in again to change this." };

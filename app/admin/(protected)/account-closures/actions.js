@@ -2,8 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { closeMemberAccount, dismissClosureRequest } from "@/lib/members";
+import { requireAdmin } from "@/lib/adminAuth";
 
 export async function closeMemberAccountAction(formData) {
+  await requireAdmin();
   const id = formData.get("id");
   if (!id) return;
 
@@ -16,6 +18,7 @@ export async function closeMemberAccountAction(formData) {
 }
 
 export async function dismissClosureRequestAction(formData) {
+  await requireAdmin();
   const id = formData.get("id");
   if (!id) return;
 

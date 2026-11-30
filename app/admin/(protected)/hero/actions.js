@@ -12,6 +12,7 @@ import {
   updateHeroSettings,
 } from "@/lib/heroSlides";
 import { uploadImage, uploadVideo, deleteImage } from "@/lib/blob";
+import { requireAdmin } from "@/lib/adminAuth";
 
 function refresh() {
   revalidatePath("/");
@@ -103,6 +104,7 @@ function readCommon(formData) {
 }
 
 export async function createHeroSlideAction(formData) {
+  await requireAdmin();
   const heading = formData.get("heading")?.toString().trim();
   if (!heading) return;
 
@@ -114,6 +116,7 @@ export async function createHeroSlideAction(formData) {
 }
 
 export async function updateHeroSlideAction(id, formData) {
+  await requireAdmin();
   const heading = formData.get("heading")?.toString().trim();
   if (!heading) return;
 
@@ -126,6 +129,7 @@ export async function updateHeroSlideAction(id, formData) {
 }
 
 export async function deleteHeroSlideAction(formData) {
+  await requireAdmin();
   const id = Number(formData.get("id"));
   const slide = await getHeroSlide(id);
   if (slide) {
@@ -141,11 +145,13 @@ export async function deleteHeroSlideAction(formData) {
 // reorder action. That component's signature is (parentId, orderedIds); hero slides have no
 // nesting, so parentId is always ignored here.
 export async function reorderHeroSlidesAction(_parentId, orderedIds) {
+  await requireAdmin();
   await setHeroSlideOrder(orderedIds);
   refresh();
 }
 
 export async function toggleHeroSlideActiveAction(formData) {
+  await requireAdmin();
   const id = Number(formData.get("id"));
   const active = formData.get("active") === "true";
   await toggleHeroSlideActive(id, active);
@@ -157,6 +163,7 @@ export async function toggleHeroSlideActiveAction(formData) {
 // slide. Stays on the same list page (app/admin/(protected)/hero/page.js) rather than a
 // standalone route since there's only one field.
 export async function updateHeroSettingsAction(prevState, formData) {
+  await requireAdmin();
   const heightPx = formData.get("heightPx")?.toString().trim();
   await updateHeroSettings({ heightPx });
   refresh();

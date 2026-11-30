@@ -2,8 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { updateSocialSettings, SOCIAL_PLATFORMS } from "@/lib/socialSettings";
+import { requireAdmin } from "@/lib/adminAuth";
 
 export async function updateSocialSettingsAction(prevState, formData) {
+  await requireAdmin();
   const whatsappNumber = formData.get("whatsappNumber")?.toString().trim();
   const whatsappMessage = formData.get("whatsappMessage")?.toString().trim();
   const footerWhatsappMessage = formData.get("footerWhatsappMessage")?.toString().trim();

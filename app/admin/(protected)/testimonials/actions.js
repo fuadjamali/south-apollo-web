@@ -3,8 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { updateTestimonial, deleteTestimonial, getTestimonial } from "@/lib/testimonials";
+import { requireAdmin } from "@/lib/adminAuth";
 
 export async function updateTestimonialAction(id, formData) {
+  await requireAdmin();
   const status = formData.get("status")?.toString() || "";
   const displayOrder = parseInt(formData.get("displayOrder"), 10) || 0;
 
@@ -18,6 +20,7 @@ export async function updateTestimonialAction(id, formData) {
 // Quick approve/reject from the list, without disturbing display_order — keeps the list page's
 // buttons a single click instead of routing through the detail page's form.
 export async function setTestimonialStatusAction(formData) {
+  await requireAdmin();
   const id = formData.get("id");
   const status = formData.get("status")?.toString() || "";
   if (!id || !status) return;
@@ -30,6 +33,7 @@ export async function setTestimonialStatusAction(formData) {
 }
 
 export async function deleteTestimonialAction(formData) {
+  await requireAdmin();
   const id = formData.get("id");
   if (!id) return;
 

@@ -10,6 +10,7 @@ import {
   updateHealthCheckupPage,
 } from "@/lib/healthPackages";
 import { uploadImage, deleteImage } from "@/lib/blob";
+import { requireAdmin } from "@/lib/adminAuth";
 
 // "7,050", "BDT 7050/-", "7050" → 7050. Empty → null. Anything else non-numeric → NaN.
 function parseAmount(value) {
@@ -51,6 +52,7 @@ function refresh() {
 }
 
 export async function createPackageAction(prevState, formData) {
+  await requireAdmin();
   const data = readPackageForm(formData);
   const error = validatePackage(data);
   if (error) return { error };
@@ -67,6 +69,7 @@ export async function createPackageAction(prevState, formData) {
 }
 
 export async function updatePackageAction(id, prevState, formData) {
+  await requireAdmin();
   const data = readPackageForm(formData);
   const error = validatePackage(data);
   if (error) return { error };
@@ -94,6 +97,7 @@ export async function updatePackageAction(id, prevState, formData) {
 }
 
 export async function deletePackageAction(formData) {
+  await requireAdmin();
   const id = formData.get("id");
   if (!id) return;
 
@@ -105,6 +109,7 @@ export async function deletePackageAction(formData) {
 }
 
 export async function updateHealthCheckupPageAction(prevState, formData) {
+  await requireAdmin();
   const field = (name) => formData.get(name)?.toString().trim() || "";
   const heading = field("heading");
   if (!heading) return { error: "Page heading can't be empty." };

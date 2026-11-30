@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getBranding, updateBranding } from "@/lib/branding";
 import { uploadImage, uploadLogoImage, deleteImage } from "@/lib/blob";
+import { requireAdmin } from "@/lib/adminAuth";
 
 // Shared by all the image fields: upload wins if a file was chosen, otherwise the "remove"
 // checkbox clears it, otherwise the existing value is kept untouched. `upload` lets the two logo
@@ -23,6 +24,7 @@ async function resolveImage(formData, fileField, removeField, existingUrl, uploa
 }
 
 export async function updateBrandingAction(prevState, formData) {
+  await requireAdmin();
   const existing = await getBranding();
 
   const [logoUrl, logoDarkUrl, faviconUrl, appleIconUrl] = await Promise.all([

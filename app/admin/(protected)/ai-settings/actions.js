@@ -2,8 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { updateAISettings } from "@/lib/aiSettings";
+import { requireAdmin } from "@/lib/adminAuth";
 
 export async function updateAISettingsAction(prevState, formData) {
+  await requireAdmin();
   const enabled = formData.get("enabled") === "on";
   const clearKey = formData.get("clearKey") === "on";
   const newKey = formData.get("apiKey")?.toString().trim();
