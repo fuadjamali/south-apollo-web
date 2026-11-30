@@ -307,6 +307,13 @@ body {
   max-width: 100%;
 }
 
+/* `hidden` on body also makes it a scroll box of its own, and then nothing inside can stick to the top of the
+   screen (the site header, Find a Doctor's search). `clip` cuts off the same way without that; html still stops
+   the sideways scroll. A browser too old for `clip` keeps `hidden` from above. */
+body {
+  overflow-x: clip;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
@@ -315,12 +322,18 @@ body {
   font-family: Arial, Helvetica, var(--font-bengali), sans-serif;
 }
 
-/* Compensates for SiteHeader's sticky ~69px header: without this, every #anchor jump
+/* Compensates for SiteHeader's sticky header (97px, 129px from `md`): without this, every #anchor jump
    (nav links, hero buttons, "View full ___" links) lands the target section exactly
    under the header, hiding its heading. */
 html {
-  scroll-padding-top: 88px;
+  scroll-padding-top: 97px;
   scroll-behavior: smooth;
+}
+
+@media (min-width: 48rem) {
+  html {
+    scroll-padding-top: 129px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -12,7 +12,7 @@ import {
   IconRefresh,
 } from "@tabler/icons-react";
 import { useLocale, useT } from "@/components/LocaleContext";
-import { buildIndex, searchDoctors, suggestSpecialties, FINDER_PROBLEMS } from "@/lib/doctorSearch";
+import { buildIndex, findDoctors, suggestSpecialties } from "@/lib/doctorSearch";
 
 // Site-wide "Find a Doctor" chat bubble — a scripted quick-reply chat over the same keyword
 // search /doctors itself uses (lib/doctorSearch.js), presented as a back-and-forth conversation.
@@ -76,13 +76,15 @@ function MiniDoctorCard({ doctor, locale, t, hotline }) {
         {degrees && <p className="whitespace-pre-line text-xs leading-snug text-muted">{degrees}</p>}
       </div>
       <div className="flex shrink-0 gap-1">
-        <a
-          href={`/doctors/book?doctor=${doctor.id}`}
-          aria-label={`${t("doctors.book")} — ${name}`}
-          className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-accent-foreground hover:brightness-90"
-        >
-          <IconCalendarPlus size={15} aria-hidden="true" />
-        </a>
+        {doctor.book_url && (
+          <a
+            href={doctor.book_url}
+            aria-label={`${t("doctors.book")} — ${name}`}
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-accent-foreground hover:brightness-90"
+          >
+            <IconCalendarPlus size={15} aria-hidden="true" />
+          </a>
+        )}
         {phone && (
           <a
             href={telHref(phone)}
@@ -94,6 +96,14 @@ function MiniDoctorCard({ doctor, locale, t, hotline }) {
         )}
       </div>
     </div>
+  );
+}
+
+function EmergencyNote({ t }) {
+  return (
+    <p role="alert" className="mb-2 rounded-lg border border-accent bg-accent/10 p-2">
+      <span className="font-bold">{t("doctors.emergencyTitle")}</span> {t("doctors.emergencyBody")}
+    </p>
   );
 }
 
@@ -145,6 +155,8 @@ export default function DoctorChatWidget() {
         return res.json();
       })
       .then((data) => {
+        // No list just now: the same "couldn't load" message, with Try again.
+        if (!data.doctors.length) throw new Error("no doctors");
         setDirectory({ ...data, index: buildIndex(data.doctors) });
         setStatus("ready");
         setMessages([{ id: nextId(), from: "bot", kind: "greeting" }]);
@@ -166,15 +178,11 @@ export default function DoctorChatWidget() {
   // Clears on unmount so a reply for a closed/gone widget never lands.
   useEffect(() => () => window.clearTimeout(typingTimer.current), []);
 
-  // Quick-reply chips for the greeting — only ones that actually lead to a doctor, same
-  // liveProblems logic as components/DoctorFinder.js.
-  const problems = useMemo(() => {
-    if (!directory) return [];
-    return FINDER_PROBLEMS.map((p) => ({ ...p, label: locale === "bn" ? p.bn : p.en })).filter((p) => {
-      const { results, loose } = searchDoctors(directory.index, p.label);
-      return results.length > 0 && !loose;
-    });
-  }, [directory, locale]);
+  // Quick-reply chips for the greeting: the first few of the clinic's body finder problems (each leads to a doctor).
+  const problems = useMemo(
+    () => (directory?.finder.problems || []).slice(0, 8).map((p) => ({ id: p.id, label: pick(p, "name", locale) })),
+    [directory, locale]
+  );
 
   function ask(query) {
     const text = query.trim();
@@ -185,7 +193,8 @@ export default function DoctorChatWidget() {
     setTyping(true);
 
     // The lookup runs now (it's instant either way); only the reveal is delayed.
-    const { results, loose } = searchDoctors(directory.index, text);
+    const { results, loose, problems: about } = findDoctors(directory.index, directory.finder.problems, text);
+    const emergency = about.some((p) => p.emergency);
     const suggestions = suggestSpecialties(directory.specialties, text);
 
     window.clearTimeout(typingTimer.current);
@@ -202,6 +211,7 @@ export default function DoctorChatWidget() {
           query: text,
           suggestion: suggestions[0] || null,
           loose,
+          emergency,
         },
       ]);
     }, TYPING_DELAY_MS);
@@ -272,7 +282,7 @@ export default function DoctorChatWidget() {
                       <div className="mt-3 flex flex-wrap gap-1.5">
                         {problems.map((p) => (
                           <button
-                            key={p.q}
+                            key={p.id}
                             type="button"
                             onClick={() => ask(p.label)}
                             className="rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium hover:border-primary hover:text-primary"
@@ -289,6 +299,7 @@ export default function DoctorChatWidget() {
               if (m.kind === "empty") {
                 return (
                   <BotBubble key={m.id}>
+                    {m.emergency && <EmergencyNote t={t} />}
                     <p>{t("doctors.empty")}</p>
                     {directory?.hotline && (
                       <a
@@ -306,6 +317,7 @@ export default function DoctorChatWidget() {
               // "results"
               return (
                 <BotBubble key={m.id}>
+                  {m.emergency && <EmergencyNote t={t} />}
                   {m.suggestion && (
                     <p className="mb-2">
                       {t("doctorChat.suggestion", { specialty: pick(m.suggestion, "name", locale) })}

@@ -1,5 +1,4 @@
 import { IconSearch, IconArrowRight, IconStethoscope } from "@tabler/icons-react";
-import { buildIndex, searchDoctors, FINDER_PROBLEMS } from "@/lib/doctorSearch";
 import HomeFeaturedDoctors from "@/components/HomeFeaturedDoctors";
 
 function pick(row, field, locale) {
@@ -11,15 +10,13 @@ function pick(row, field, locale) {
 // Home-page teaser for the Find a Doctor page (/doctors): a search box that goes straight to
 // results, a few one-tap common problems, and a handful of doctors — enough to show what's there
 // and send the visitor on, not a second copy of the directory.
-export default function HomeDoctorsSection({ heading, subheading, doctors, departmentCount, locale, t, sectionMaxW, style }) {
-  const index = buildIndex(doctors);
-  // Only problems that actually lead somewhere, labelled and searched in the page's language.
-  const problems = FINDER_PROBLEMS.map((p) => ({ ...p, label: locale === "bn" ? p.bn : p.en }))
-    .filter((p) => {
-      const { results, loose } = searchDoctors(index, p.label);
-      return results.length > 0 && !loose;
-    })
-    .slice(0, 6);
+export default function HomeDoctorsSection({ heading, subheading, doctors, finderProblems, departmentCount, locale, t, sectionMaxW, style }) {
+  // The first few of the clinic's body finder problems, in the page's language (each leads to a doctor). Warning
+  // signs are left to the full page, which shows the emergency notice with them.
+  const problems = finderProblems
+    .filter((p) => !p.emergency)
+    .slice(0, 6)
+    .map((p) => ({ id: p.id, label: pick(p, "name", locale) }));
   // Lean payload for the client component — it only needs enough to render a photo card, not
   // the full doctor record (schedule, room, fee, keywords, ...).
   const photoCandidates = doctors
@@ -32,6 +29,7 @@ export default function HomeDoctorsSection({ heading, subheading, doctors, depar
       specialty_en: d.specialty_en,
       specialty_bn: d.specialty_bn,
       photo: d.photo,
+      page_url: d.page_url,
     }));
 
   return (
@@ -74,8 +72,8 @@ export default function HomeDoctorsSection({ heading, subheading, doctors, depar
                 <span className="text-sm text-muted">{t("home.doctorsCommon")}</span>
                 {problems.map((p) => (
                   <a
-                    key={p.q}
-                    href={`/doctors?q=${encodeURIComponent(p.label)}`}
+                    key={p.id}
+                    href={`/doctors?problem=${encodeURIComponent(p.id)}`}
                     className="rounded-full border border-border bg-surface px-3 py-1 text-sm font-medium hover:border-primary hover:text-primary"
                   >
                     {p.label}

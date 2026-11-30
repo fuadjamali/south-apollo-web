@@ -4,6 +4,10 @@ import { getItems } from "@/lib/newsEvents";
 import { getPhotos } from "@/lib/gallery";
 import { getModuleStates, isEnabled } from "@/lib/plan";
 import { getAllLegalPages } from "@/lib/legalPages";
+import { getDoctorDirectory } from "@/lib/doctorDirectory";
+
+// Made when asked for, not at build time: the doctor pages come and go with the JafzBiz list.
+export const dynamic = "force-dynamic";
 
 export default async function sitemap() {
   const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
@@ -95,13 +99,37 @@ export default async function sitemap() {
     });
   }
 
-  if (isEnabled("doctors", moduleStates)) {
+  // Left out while the admin asks search engines not to list the doctor pages (Content > Doctors).
+  const directory = isEnabled("doctors", moduleStates) ? await getDoctorDirectory() : null;
+  if (directory && !directory.hideFromSearch) {
     entries.push({
       url: `${baseUrl}/doctors`,
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.9,
     });
+
+    // One page per doctor and per specialty, while JafzBiz is answering.
+    if (directory.status === "ready") {
+      for (const doctor of directory.doctors) {
+        entries.push({
+          url: `${baseUrl}${doctor.page_url}`,
+          lastModified: doctor.updated_at ? new Date(doctor.updated_at) : new Date(),
+          changeFrequency: "weekly",
+          priority: 0.8,
+        });
+      }
+      for (const specialty of directory.specialties) {
+        const changed = directory.doctors.filter((d) => d.specialty_id === specialty.id && d.updated_at).map((d) => new Date(d.updated_at).getTime());
+        if (!directory.doctors.some((d) => d.specialty_id === specialty.id)) continue;
+        entries.push({
+          url: `${baseUrl}/specialties/${specialty.slug}`,
+          lastModified: changed.length ? new Date(Math.max(...changed)) : new Date(),
+          changeFrequency: "weekly",
+          priority: 0.7,
+        });
+      }
+    }
   }
 
   if (isEnabled("gallery", moduleStates)) {

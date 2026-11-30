@@ -60,7 +60,7 @@ export default function HomeFeaturedDoctors({ candidates, locale }) {
       {featured.map((d, i) => (
         <a
           key={d.id}
-          href={`/doctors?q=${encodeURIComponent(pick(d, "name", locale) || "")}`}
+          href={d.page_url || `/doctors?q=${encodeURIComponent(pick(d, "name", locale) || "")}`}
           className={`group overflow-hidden rounded-2xl border border-border bg-surface shadow-sm transition hover:shadow-md ${i >= 2 ? "hidden sm:block" : ""}`}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}

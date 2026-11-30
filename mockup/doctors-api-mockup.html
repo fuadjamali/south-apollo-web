@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doctors from JafzBiz</title>
+<style>
+  :root { --bg:#f2f8ff; --fg:#101828; --primary:#006ad6; --accent:#d40000; --surface:#fff; --alt:#e5f1ff; --line:#d3e3f5; --muted:#52637a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.55 system-ui, "Segoe UI", sans-serif; background:var(--bg); color:var(--fg); }
+  .bar { position:sticky; top:0; z-index:9; background:#101828; color:#fff; padding:10px 14px; }
+  .bar p { margin:0 0 8px; font-size:13px; }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; }
+  .tabs button { border:1px solid #475467; background:transparent; color:#fff; border-radius:999px; padding:5px 13px; font:inherit; cursor:pointer; }
+  .tabs button[aria-pressed=true] { background:#fff; color:#101828; border-color:#fff; font-weight:700; }
+  .screen { display:none; max-width:1040px; margin:0 auto; padding:22px 16px 60px; }
+  .screen.on { display:block; }
+  .url { font:12px ui-monospace, Consolas, monospace; color:var(--muted); background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:4px 12px; display:inline-block; margin-bottom:14px; }
+  h1 { font-size:24px; margin:0; } h2 { font-size:16px; margin:0 0 12px; } h3 { font-size:15px; margin:0; }
+  .sub { color:var(--muted); margin:3px 0 18px; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:18px; }
+  .cols { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:16px; align-items:start; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:14px; }
+  .stack > * + * { margin-top:14px; }
+  label { display:block; font-weight:600; margin:12px 0 4px; }
+  input, select, textarea { width:100%; border:1px solid var(--line); border-radius:9px; padding:9px 11px; font:inherit; background:#fff; color:var(--fg); }
+  input[type=checkbox] { width:auto; }
+  .check { display:flex; gap:8px; align-items:center; margin:12px 0 0; }
+  .hint { font-size:12px; color:var(--muted); margin:4px 0 0; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .btn { display:inline-block; border:1px solid var(--line); background:#fff; border-radius:9px; padding:8px 15px; font:inherit; font-weight:600; cursor:pointer; color:var(--fg); }
+  .btn.main { background:var(--primary); border-color:var(--primary); color:#fff; }
+  .pill { display:inline-block; border-radius:999px; font-size:12px; font-weight:700; padding:1px 10px; background:#667085; color:#fff; }
+  .pill.ok { background:#137a3f; } .pill.warn { background:#9a5b00; }
+  .banner { display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; border:1px solid var(--primary); background:#dcecff; border-radius:12px; padding:13px 16px; margin-bottom:16px; }
+  .chip { border:1px solid var(--line); background:#fff; border-radius:999px; padding:5px 12px; font-size:13px; }
+  .chip.on { background:var(--primary); border-color:var(--primary); color:#fff; }
+  .doc { display:flex; gap:13px; }
+  .pic { flex:none; width:68px; height:68px; border-radius:12px; background:linear-gradient(160deg,#cfe3fb,#a9cbf2); display:grid; place-items:center; font-weight:700; color:#0b4f9c; }
+  .tag { display:inline-block; background:var(--alt); color:#0b4f9c; border-radius:6px; font-size:12px; padding:1px 8px; margin-top:4px; }
+  .muted { color:var(--muted); }
+  .days { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; }
+  .day { flex:none; width:92px; text-align:center; border:1px solid var(--line); border-radius:10px; padding:8px; background:#fff; }
+  .day.pick { border:2px solid var(--primary); } .day.off { background:#eef2f7; color:#8a97a8; }
+  .session { display:flex; justify-content:space-between; gap:10px; border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-top:8px; }
+  .session.pick { border:2px solid var(--primary); background:#f5faff; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+  .done { max-width:520px; margin:0 auto; text-align:center; }
+  .ref { font:700 26px ui-monospace, Consolas, monospace; letter-spacing:1px; margin:8px 0; }
+  .alert { border:1px solid var(--accent); background:#fdecec; border-radius:12px; padding:13px 16px; }
+  table { width:100%; border-collapse:collapse; } th, td { text-align:left; border-top:1px solid var(--line); padding:8px 6px; vertical-align:top; }
+  dl { display:grid; grid-template-columns:auto 1fr; gap:7px 14px; margin:0; } dt { color:var(--muted); } dd { margin:0; text-align:right; font-weight:600; }
+  @media (max-width:800px) { .cols, .two { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="bar">
+  <p><strong>Mockup only.</strong> Nothing is connected. Names, figures and dates are examples. Colours follow the website's Ocean Blue theme.</p>
+  <div class="tabs">
+    <button data-t="admin" aria-pressed="true">1. Admin: Content &gt; Doctors</button>
+    <button data-t="find">2. Find a Doctor</button>
+    <button data-t="doctor">3. Doctor page</button>
+    <button data-t="book">4. Request an appointment</button>
+    <button data-t="sent">5. Sent and status</button>
+    <button data-t="down">6. If JafzBiz is down</button>
+  </div>
+</div>
+
+<section class="screen on" id="admin">
+  <span class="url">/admin/doctors · menu: Content › Doctors (replaces "Doctors" and "Doctor Appointments")</span>
+  <h1>Doctors</h1>
+  <p class="sub">Doctors come from JafzBiz. Add or change them there; this website keeps no doctor records.</p>
+  <div class="banner">
+    <div><span class="pill ok">Connected</span> <strong>Visitors see 45 doctors from JafzBiz.</strong><br>Last checked 2 minutes ago.</div>
+    <button class="btn">↻ Get latest now</button>
+  </div>
+  <div class="cols">
+    <div class="card">
+      <h2>Doctors API settings</h2>
+      <label class="check"><input type="checkbox" checked> Show doctors on the website</label>
+      <label>API address</label><input value="https://…/api/public/v1">
+      <label>API key</label><p class="hint">Saved: <code>jbk_live_Ab3d…</code></p><input type="password" placeholder="Leave empty to keep the saved key">
+      <p class="hint">Stored encrypted and never shown again. A new address needs the key typed again.</p>
+      <label class="check"><input type="checkbox" checked> Take appointment requests on this website</label>
+      <p class="hint">When off, doctor cards show only the call button.</p>
+      <div class="row" style="margin-top:16px"><button class="btn">Test connection</button><button class="btn main">Save</button></div>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <h2>What comes from JafzBiz</h2>
+        <dl><dt>Clinic</dt><dd>South Apollo Diagnostic</dd><dt>Doctors</dt><dd>45</dd><dt>Specialties</dt><dd>27</dd><dt>Body finder problems</dt><dd>48</dd><dt>Online booking</dt><dd>On</dd><dt>Languages</dt><dd>English, বাংলা</dd></dl>
+      </div>
+      <div class="card">
+        <h2>Booking check</h2>
+        <p><span class="pill ok">Ready</span> The website is allowed to send appointment requests.</p>
+        <p class="hint">If not, this says to add the website's address in JafzBiz Platform Admin › Domains.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="find">
+  <span class="url">/doctors</span>
+  <h1>Find a Doctor</h1>
+  <p class="sub">The same page patients know today, filled from JafzBiz.</p>
+  <div class="card">
+    <input placeholder="Search a doctor, specialty or problem (English or বাংলা)">
+    <p style="margin:14px 0 6px"><strong>Where is the problem?</strong></p>
+    <div class="row"><span class="chip">Head</span><span class="chip">Eyes</span><span class="chip">Ear, nose, throat</span><span class="chip on">Chest</span><span class="chip">Stomach</span><span class="chip">Skin and hair</span><span class="chip">…</span></div>
+    <p style="margin:14px 0 6px"><strong>Chest:</strong></p>
+    <div class="row"><span class="chip on">Chest pain</span><span class="chip">Short of breath</span><span class="chip">Cough</span><span class="chip">Heart racing</span></div>
+    <div class="alert" style="margin-top:14px"><strong>This can be an emergency.</strong> Go to the nearest emergency department or call now.</div>
+  </div>
+  <p style="margin:18px 0 8px" class="muted">3 doctors who see this problem</p>
+  <div class="grid">
+    <article class="card"><div class="doc"><div class="pic">RK</div><div><h3>Prof. Dr. Example One</h3><div class="muted">MBBS, MD (Cardiology)</div><span class="tag">Cardiologist</span></div></div><p>Sat to Wed: 11:00 AM - 1:00 PM<br><span class="muted">Room 204 · Fee ৳1,000</span></p><div class="row"><button class="btn main" data-go="book">Request appointment</button><button class="btn">Call</button><a class="btn" href="#" data-go="doctor">Profile</a></div></article>
+    <article class="card"><div class="doc"><div class="pic">SU</div><div><h3>Prof. Dr. Example Two</h3><div class="muted">MBBS, MCPS, MD</div><span class="tag">Medicine &amp; Heart</span></div></div><p>Sat to Wed: 7:00 PM - 9:00 PM<br><span class="muted">Away on 5 December</span></p><div class="row"><button class="btn main" data-go="book">Request appointment</button><button class="btn">Call</button><a class="btn" href="#" data-go="doctor">Profile</a></div></article>
+  </div>
+</section>
+
+<section class="screen" id="doctor">
+  <span class="url">/doctors/dr-example-one · one page per doctor, good for Google</span>
+  <div class="cols">
+    <div class="stack">
+      <div class="card"><div class="doc"><div class="pic" style="width:104px;height:104px">RK</div><div><h1>Prof. Dr. Example One</h1><div class="muted">MBBS, MD (Cardiology)</div><div class="muted">Professor of Cardiology, Example Medical College</div><span class="tag">Cardiologist</span></div></div></div>
+      <div class="card"><h2>Treats</h2><p>Chest pain, high blood pressure, heart racing, breathing difficulty.</p></div>
+    </div>
+    <div class="card"><h2>Visiting</h2><p>Sat to Wed: 11:00 AM - 1:00 PM<br>Room 204<br>Fee ৳1,000</p><div class="row"><button class="btn main" data-go="book">Request appointment</button><button class="btn">Call 01700-000000</button></div></div>
+  </div>
+</section>
+
+<section class="screen" id="book">
+  <span class="url">/doctors/dr-example-one/book</span>
+  <h1>Request an appointment</h1>
+  <p class="sub">Prof. Dr. Example One · Cardiologist. The clinic confirms your serial. This is a request, not a booking yet.</p>
+  <div class="cols">
+    <div class="card">
+      <h2>1. Choose a day and time</h2>
+      <div class="days">
+        <div class="day pick"><strong>Sat</strong><br>5 Dec<br><span class="pill ok">Open</span></div>
+        <div class="day"><strong>Sun</strong><br>6 Dec<br><span class="pill warn">Few left</span></div>
+        <div class="day off"><strong>Mon</strong><br>7 Dec<br>Full</div>
+        <div class="day off"><strong>Tue</strong><br>8 Dec<br>Away</div>
+        <div class="day"><strong>Wed</strong><br>9 Dec<br><span class="pill ok">Open</span></div>
+      </div>
+      <div class="session pick"><span><strong>Morning</strong> · 11:00 AM - 1:00 PM</span><span class="pill ok">Open</span></div>
+      <h2 style="margin-top:20px">2. Patient details</h2>
+      <label>Patient name *</label><input>
+      <div class="two"><div><label>Mobile number *</label><input inputmode="tel" placeholder="01XXXXXXXXX"></div><div><label>Age</label><input inputmode="numeric"></div></div>
+      <div class="two"><div><label>Gender</label><select><option>Choose</option><option>Female</option><option>Male</option><option>Other</option></select></div></div>
+      <label>What is the problem?</label><textarea rows="3"></textarea>
+      <label class="check"><input type="checkbox"> I am booking for someone else (asks your name and number too)</label>
+      <div class="row" style="margin-top:16px"><button class="btn main" data-go="sent">Send request</button></div>
+      <p class="hint">Your details go to the clinic's JafzBiz system. The website does not keep a copy.</p>
+    </div>
+    <div class="card"><h2>What happens next</h2><ol><li>The clinic desk sees your request in JafzBiz.</li><li>They book you and give a serial number, or call you.</li><li>Check the result with your reference and mobile number.</li></ol></div>
+  </div>
+</section>
+
+<section class="screen" id="sent">
+  <span class="url">/doctors/request-status</span>
+  <div class="card done">
+    <h2>Request sent</h2><p class="muted">Keep this reference</p><div class="ref">WR-7K2M9Q</div>
+    <p>Prof. Dr. Example One · Sat 5 December · Morning</p><p><span class="pill warn">Waiting for the clinic</span></p>
+  </div>
+  <div class="card done" style="margin-top:16px;text-align:left">
+    <h2>Check a request</h2>
+    <label>Reference</label><input placeholder="WR-XXXXXX">
+    <label>Mobile number used</label><input inputmode="tel">
+    <div class="row" style="margin-top:14px"><button class="btn main">Check</button></div>
+    <p style="margin-top:14px"><span class="pill ok">Booked</span> Serial 12, Sat 5 December, Morning.</p>
+    <p class="hint">Other answers: Waiting · Not accepted (with the reason) · Cancelled.</p>
+  </div>
+</section>
+
+<section class="screen" id="down">
+  <span class="url">/doctors · when JafzBiz cannot be reached</span>
+  <h1>Find a Doctor</h1><p class="sub">The website has no doctor records of its own, so this is what protects visitors.</p>
+  <table class="card">
+    <thead><tr><th>Situation</th><th>Visitors see</th></tr></thead>
+    <tbody>
+      <tr><td>Short problem, website recently got the list</td><td>The doctors from the last good answer, held in memory only (never saved in the website database), for up to 24 hours.</td></tr>
+      <tr><td>No earlier answer (for example just after a restart)</td><td>The message below with the call number.</td></tr>
+      <tr><td>Key revoked or connection switched off</td><td>The message below at once. No old copy is shown.</td></tr>
+      <tr><td>Booking cannot be sent</td><td>What they typed stays on screen, with the call number.</td></tr>
+    </tbody>
+  </table>
+  <div class="card" style="margin-top:16px;text-align:center"><h2>Our doctor list is not available just now</h2><p>Please call us to book an appointment.</p><button class="btn main">Call 01700-000000</button></div>
+</section>
+
+<script>
+  const show = (name) => {
+    document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === name));
+    document.querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.t === name)));
+    window.scrollTo(0, 0);
+  };
+  document.querySelectorAll('[data-t]').forEach((b) => b.addEventListener('click', () => show(b.dataset.t)));
+  document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); show(b.dataset.go); }));
+</script>
+</body>
+</html>

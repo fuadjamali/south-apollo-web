@@ -50,7 +50,7 @@ import { buildPageMetadata } from "@/lib/seo";
 import { buildSiteNav } from "@/lib/siteHeader";
 import { getT } from "@/lib/i18n/server";
 import { formatDate } from "@/lib/i18n/translate";
-import { getActiveDoctors, getSpecialties } from "@/lib/doctors";
+import { getDoctorDirectory } from "@/lib/doctorDirectory";
 import { getActivePackages } from "@/lib/healthPackages";
 import HomeDoctorsSection from "@/components/HomeDoctorsSection";
 import HomeHealthPackagesSection from "@/components/HomeHealthPackagesSection";
@@ -184,8 +184,7 @@ export default async function Home({ searchParams }) {
     recentPhotos,
     portfolioItems,
     certificationItems,
-    homeDoctors,
-    doctorSpecialties,
+    doctorDirectory,
     healthPackageItems,
     branchItems,
   ] = await Promise.all([
@@ -208,11 +207,12 @@ export default async function Home({ searchParams }) {
     isEnabled("gallery", moduleStates) ? getRecentPhotos(6, locale) : Promise.resolve([]),
     isEnabled("portfolio", moduleStates) ? getPortfolioItems() : Promise.resolve([]),
     isEnabled("certifications", moduleStates) ? getCertifications() : Promise.resolve([]),
-    isEnabled("doctors", moduleStates) ? getActiveDoctors() : Promise.resolve([]),
-    isEnabled("doctors", moduleStates) ? getSpecialties() : Promise.resolve([]),
+    isEnabled("doctors", moduleStates) ? getDoctorDirectory() : Promise.resolve({ doctors: [], specialties: [], finder: { problems: [] } }),
     isEnabled("healthPackages", moduleStates) ? getActivePackages(locale) : Promise.resolve([]),
     isEnabled("branches", moduleStates) ? getActiveBranches() : Promise.resolve([]),
   ]);
+
+  const { doctors: homeDoctors, specialties: doctorSpecialties } = doctorDirectory;
 
   const footerWhatsappHref = getWhatsappHref(
     socialSettings,
@@ -280,13 +280,13 @@ export default async function Home({ searchParams }) {
 
   // Built once, placed on whichever side homeLayout.asidePosition picks below — a plain JS
   // variable holding JSX is safe to reference in two mutually-exclusive branches like this,
-  // since only one of them ever actually renders it. `sticky` sits on the outer stack (not each
-  // card) so multiple cards scroll together as one unit. Ends with a single shared WhatsApp
+  // since only one of them ever actually renders it. It scrolls with the page: the cards together can be taller
+  // than the screen, where a stuck stack would hide the lower ones. Ends with a single shared WhatsApp
   // quick-chat CTA (same link the footer's own button uses) below every card, rather than one
   // per card, so the sidebar earns its space on every page view without repeating itself.
   const asideNode = showAside && (
     <aside className="w-full">
-      <div className="sticky top-24 space-y-4">
+      <div className="space-y-4">
         {activeAsideList.map((source) => (
           <div
             key={source.key}
@@ -455,6 +455,7 @@ export default async function Home({ searchParams }) {
           heading={doctorsHeading?.heading}
           subheading={doctorsHeading?.subheading}
           doctors={homeDoctors}
+          finderProblems={doctorDirectory.finder.problems}
           departmentCount={doctorSpecialties.filter((s) => s.doctor_count > 0).length}
           locale={locale}
           t={t}

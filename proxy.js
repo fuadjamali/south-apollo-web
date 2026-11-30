@@ -36,6 +36,7 @@ const PUBLIC_PREFIXES = [
   "/leave-a-review",
   "/health-checkup",
   "/doctors",
+  "/specialties",
   // Member auth routes are self-protecting: app/member/(protected)/layout.js does its own
   // getMemberSession() redirect server-side, so this proxy doesn't need to gate them (member
   // sessions use a separate signed cookie, not the admin NextAuth token checked below).

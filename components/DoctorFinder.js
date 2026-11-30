@@ -5,16 +5,14 @@ import {
   IconSearch,
   IconX,
   IconStethoscope,
-  IconClock,
-  IconDoor,
-  IconCash,
   IconPhone,
   IconSparkles,
-  IconVideo,
-  IconCalendarPlus,
+  IconAlertTriangle,
 } from "@tabler/icons-react";
 import { useLocale, useT } from "@/components/LocaleContext";
-import { buildIndex, searchDoctors, suggestSpecialties, FINDER_PROBLEMS } from "@/lib/doctorSearch";
+import DoctorProfileCard from "@/components/DoctorProfileCard";
+import DoctorFinderPhone from "@/components/DoctorFinderPhone";
+import { buildIndex, findDoctors, doctorsForProblem, suggestSpecialties } from "@/lib/doctorSearch";
 
 // Picks the current language's value, falling back to the other one so a doctor whose Bangla
 // (or English) text hasn't been entered yet still shows something.
@@ -28,121 +26,17 @@ function telHref(number) {
   return `tel:${number.replace(/[^\d+]/g, "")}`;
 }
 
-function initials(name) {
-  const words = (name || "").replace(/^(prof\.?|dr\.?)\s+/gi, "").split(/\s+/).filter(Boolean);
-  return words.slice(-2).map((w) => w[0]).join("").toUpperCase();
-}
-
-function DoctorCard({ doctor, locale, t, hotline }) {
-  const name = pick(doctor, "name", locale);
-  const specialty = pick(doctor, "specialty", locale);
-  const schedule = pick(doctor, "schedule", locale);
-  const expertise = pick(doctor, "expertise", locale);
-  const phone = doctor.serial_phone || hotline;
-
-  return (
-    <article className="@container flex flex-col rounded-2xl border border-border bg-surface p-5 shadow-sm">
-      <div className="flex gap-4">
-        {doctor.photo ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={doctor.photo}
-            alt={name}
-            loading="lazy"
-            className="h-28 w-[5.6rem] shrink-0 rounded-xl border border-border object-cover"
-          />
-        ) : (
-          <div className="flex h-28 w-[5.6rem] shrink-0 items-center justify-center rounded-xl bg-surface-alt text-2xl font-bold text-primary">
-            {initials(doctor.name_en || name)}
-          </div>
-        )}
-        <div className="min-w-0">
-          <h3 className="text-lg font-bold leading-snug">{name}</h3>
-          {pick(doctor, "degrees", locale) && (
-            <p className="mt-1 whitespace-pre-line text-sm text-muted">{pick(doctor, "degrees", locale)}</p>
-          )}
-          {pick(doctor, "designation", locale) && (
-            <p className="mt-1 whitespace-pre-line text-sm">{pick(doctor, "designation", locale)}</p>
-          )}
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {specialty && (
-              <span className="rounded-full bg-primary/10 px-3 py-0.5 text-xs font-semibold text-primary">
-                {specialty}
-              </span>
-            )}
-            {doctor.telehealth && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-green-600/10 px-3 py-0.5 text-xs font-semibold text-green-700 dark:text-green-400">
-                <IconVideo size={14} aria-hidden="true" />
-                {t("doctors.telehealth")}
-              </span>
-            )}
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-4 flex-1 space-y-1.5 text-sm">
-        {expertise && (
-          <p className="text-muted">
-            <span className="font-semibold text-foreground">{t("doctors.expertise")}:</span> {expertise}
-          </p>
-        )}
-        {schedule && (
-          <p className="flex gap-2">
-            <IconClock size={18} className="mt-px shrink-0 text-primary" aria-label={t("doctors.schedule")} />
-            <span className="whitespace-pre-line">{schedule}</span>
-          </p>
-        )}
-        {(doctor.room || doctor.fee) && (
-          <p className="flex flex-wrap gap-x-4 gap-y-1 text-muted">
-            {doctor.room && (
-              <span className="inline-flex items-center gap-1.5">
-                <IconDoor size={18} className="text-primary" aria-hidden="true" />
-                {t("doctors.room", { room: doctor.room })}
-              </span>
-            )}
-            {doctor.fee && (
-              <span className="inline-flex items-center gap-1.5">
-                <IconCash size={18} className="text-primary" aria-hidden="true" />
-                {t("doctors.fee", { amount: doctor.fee.toLocaleString("en-US") })}
-              </span>
-            )}
-          </p>
-        )}
-      </div>
-
-      {/* Both ways to get a serial, always side by side: request one online, or call. */}
-      <div className={`mt-4 grid grid-cols-1 gap-2 ${phone ? "@[22rem]:grid-cols-2" : ""}`}>
-        <a
-          href={`/doctors/book?doctor=${doctor.id}`}
-          className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-accent px-3 py-2.5 text-center text-sm font-semibold text-accent-foreground hover:brightness-90"
-        >
-          <IconCalendarPlus size={16} aria-hidden="true" />
-          {t("doctors.book")}
-        </a>
-        {phone && (
-          <a
-            href={telHref(phone)}
-            className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-primary px-3 py-2.5 text-center text-sm font-semibold text-primary hover:bg-primary/10"
-            aria-label={`${t("doctors.callSerial")} ${phone}`}
-          >
-            <IconPhone size={16} aria-hidden="true" />
-            {t("doctors.callSerial")}
-          </a>
-        )}
-      </div>
-    </article>
-  );
-}
-
-export default function DoctorFinder({ doctors, specialties, initialQuery = "", hotline }) {
+export default function DoctorFinder({ doctors, specialties, finder, initialQuery = "", initialProblem = "", hotline, whatsappHref, startTime }) {
   const locale = useLocale();
   const t = useT();
-  const [query, setQuery] = useState(initialQuery);
-  const [problem, setProblem] = useState(null);
+  const startProblem = finder.problems.find((p) => p.id === initialProblem) || null;
+  const [query, setQuery] = useState(startProblem ? "" : initialQuery);
+  const [problemId, setProblemId] = useState(startProblem?.id ?? null);
+  const [area, setArea] = useState(startProblem?.area ?? null);
   const [specialtyId, setSpecialtyId] = useState(null);
 
   const index = useMemo(() => buildIndex(doctors), [doctors]);
-  // Only specialties (and helper problems) that lead to at least one doctor — no dead ends.
+  // Only specialties that lead to at least one doctor: no dead ends. (The body finder's problems are already so.)
   const liveSpecialties = useMemo(
     () => {
       const counts = new Map();
@@ -154,34 +48,72 @@ export default function DoctorFinder({ doctors, specialties, initialQuery = "", 
     },
     [specialties, doctors]
   );
-  const liveProblems = useMemo(
-    () =>
-      FINDER_PROBLEMS.filter((p) => {
-        const { results, loose } = searchDoctors(index, p.q);
-        return results.length > 0 && !loose;
-      }),
-    [index]
-  );
 
-  const activeQuery = problem ? problem.q : query;
-  const { results, loose } = searchDoctors(index, activeQuery, specialtyId);
-  const suggestions = suggestSpecialties(liveSpecialties, activeQuery);
+  const problem = finder.problems.find((p) => p.id === problemId) || null;
+  let results;
+  let loose = false;
+  let about = [];
+  if (problem) {
+    results = doctorsForProblem(specialtyId ? doctors.filter((d) => d.specialty_id === specialtyId) : doctors, problem);
+    about = [problem];
+  } else {
+    ({ results, loose, problems: about } = findDoctors(index, finder.problems, query, specialtyId));
+  }
+  // Chosen or typed: either way a warning sign is not left to wait for an appointment.
+  const emergency = about.some((p) => p.emergency);
+  const suggestions = problem
+    ? liveSpecialties.filter((s) => problem.specialty_ids.includes(s.id))
+    : suggestSpecialties(liveSpecialties, query);
 
-  function updateQuery(value) {
-    setQuery(value);
-    setProblem(null);
+  // The address keeps what was chosen, so the page can be shared or come back to.
+  function remember(key, value) {
     try {
       const url = new URL(window.location.href);
-      if (value.trim()) url.searchParams.set("q", value.trim());
-      else url.searchParams.delete("q");
+      url.searchParams.delete("q");
+      url.searchParams.delete("problem");
+      if (value) url.searchParams.set(key, value);
       window.history.replaceState(null, "", url);
     } catch {}
   }
 
-  function chooseProblem(p) {
-    setProblem(problem?.q === p.q ? null : p);
+  function updateQuery(value) {
+    setQuery(value);
+    setProblemId(null);
+    remember("q", value.trim());
+  }
+
+  function chooseProblem(id) {
+    const next = problemId === id ? null : id;
+    setProblemId(next);
     setQuery("");
     setSpecialtyId(null);
+    remember("problem", next);
+  }
+
+  // For the phone layout, whose panels name what they want rather than toggle it.
+  function pickProblem(id) {
+    setProblemId(id);
+    setSpecialtyId(null);
+    if (id) setQuery("");
+    remember("problem", id);
+  }
+
+  function pickSpecialty(id) {
+    setSpecialtyId(id);
+    if (id && problemId) {
+      setProblemId(null);
+      remember("problem", null);
+    }
+  }
+
+  function clearShared() {
+    setSpecialtyId(null);
+    updateQuery("");
+  }
+
+  function chooseArea(code) {
+    setArea(area === code ? null : code);
+    if (problemId) chooseProblem(problemId);
   }
 
   const chip = (active) =>
@@ -195,8 +127,47 @@ export default function DoctorFinder({ doctors, specialties, initialQuery = "", 
     return <p className="py-10 text-center text-muted">{t("doctors.noDoctors")}</p>;
   }
 
+  const emergencyAlert = emergency && (
+    <div role="alert" className="mt-4 flex gap-3 rounded-xl border border-accent bg-accent/10 p-4">
+      <IconAlertTriangle size={22} className="mt-px shrink-0 text-accent" aria-hidden="true" />
+      <div className="text-sm">
+        <p className="font-bold">{t("doctors.emergencyTitle")}</p>
+        <p className="mt-0.5">{t("doctors.emergencyBody")}</p>
+        {hotline && (
+          <a href={telHref(hotline)} className="mt-2 inline-flex items-center gap-1.5 font-bold text-accent hover:underline">
+            <IconPhone size={16} aria-hidden="true" />
+            {t("doctors.callHotline", { number: hotline })}
+          </a>
+        )}
+      </div>
+    </div>
+  );
+
   return (
-    <div>
+    <>
+    {/* Two layouts of the same search: styles show one, so nothing jumps while the page loads. */}
+    <div className="md:hidden">
+      <DoctorFinderPhone
+        doctors={doctors}
+        specialties={specialties}
+        finder={finder}
+        query={query}
+        onQuery={updateQuery}
+        problem={problem}
+        onProblem={pickProblem}
+        specialtyId={specialtyId}
+        onSpecialty={pickSpecialty}
+        onClearShared={clearShared}
+        results={results}
+        loose={loose}
+        suggestions={query ? suggestions : []}
+        alert={emergencyAlert}
+        hotline={hotline}
+        whatsappHref={whatsappHref}
+        startTime={startTime}
+      />
+    </div>
+    <div className="hidden md:block">
       {/* Search */}
       <div className="relative">
         <IconSearch
@@ -224,29 +195,36 @@ export default function DoctorFinder({ doctors, specialties, initialQuery = "", 
         )}
       </div>
 
-      {/* Finder helper */}
-      {liveProblems.length > 0 && (
+      {/* Body finder: a part of the body, then the problem */}
+      {finder.areas.length > 0 && (
         <div className="mt-6 rounded-2xl border border-border bg-surface p-5">
           <h2 className="flex items-center gap-2 font-semibold">
             <IconStethoscope size={20} className="text-primary" aria-hidden="true" />
-            {t("doctors.helperTitle")}
+            {t("doctors.finderTitle")}
           </h2>
-          <p className="mt-1 text-sm text-muted">{t("doctors.helperIntro")}</p>
+          <p className="mt-1 text-sm text-muted">{t("doctors.finderIntro")}</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            {liveProblems.map((p) => (
-              <button
-                key={p.q}
-                type="button"
-                onClick={() => chooseProblem(p)}
-                aria-pressed={problem?.q === p.q}
-                className={chip(problem?.q === p.q)}
-              >
-                {locale === "bn" ? p.bn : p.en}
+            {finder.areas.map((a) => (
+              <button key={a.code} type="button" onClick={() => chooseArea(a.code)} aria-expanded={area === a.code} className={chip(area === a.code)}>
+                {pick(a, "name", locale)}
               </button>
             ))}
           </div>
+          {area && (
+            <div className="mt-4 flex flex-wrap gap-2 border-t border-border pt-4">
+              {finder.problems
+                .filter((p) => p.area === area)
+                .map((p) => (
+                  <button key={p.id} type="button" onClick={() => chooseProblem(p.id)} aria-pressed={problemId === p.id} className={chip(problemId === p.id)}>
+                    {pick(p, "name", locale)}
+                  </button>
+                ))}
+            </div>
+          )}
         </div>
       )}
+
+      {emergencyAlert}
 
       {/* Suggested specialty for what was typed / tapped */}
       {suggestions.length > 0 && (
@@ -288,6 +266,7 @@ export default function DoctorFinder({ doctors, specialties, initialQuery = "", 
 
       {/* Results */}
       <p className="mt-6 text-sm text-muted" aria-live="polite">
+        {problem && <>{t("doctors.problemDoctors", { problem: pick(problem, "name", locale) })} · </>}
         {results.length === 1 ? t("doctors.countOne") : t("doctors.count", { count: results.length })}
         {loose && results.length > 0 && <> · {t("doctors.looseMatch")}</>}
       </p>
@@ -308,16 +287,11 @@ export default function DoctorFinder({ doctors, specialties, initialQuery = "", 
       ) : (
         <div className="mt-4 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {results.map((d) => (
-            <DoctorCard
-              key={d.id}
-              doctor={d}
-              locale={locale}
-              t={t}
-              hotline={hotline}
-            />
+            <DoctorProfileCard key={d.id} doctor={d} locale={locale} t={t} hotline={hotline} />
           ))}
         </div>
       )}
     </div>
+    </>
   );
 }

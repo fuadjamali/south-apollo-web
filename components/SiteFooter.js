@@ -19,7 +19,7 @@ import { getModuleStates, isEnabled } from "@/lib/plan";
 // viewport tall — being the last element, it otherwise can't scroll far enough to sit under the
 // sticky header — and takes order 999 in home's flex column. Elsewhere it's a normal-height
 // footer.
-export default async function SiteFooter({ onHomePage = false }) {
+export default async function SiteFooter({ onHomePage = false, noFloatingOnPhone = false }) {
   const { locale, t } = await getT();
   const [moduleStates, headings, socialSettings, business, legalPages] = await Promise.all([
     getModuleStates(),
@@ -29,7 +29,14 @@ export default async function SiteFooter({ onHomePage = false }) {
     getAllLegalPages(),
   ]);
   // Back-to-top isn't part of the Footer toggle — it stays even with the footer switched off.
-  if (!isEnabled("footer", moduleStates)) return <BackToTopButton />;
+  // Where a phone's list has buttons down its right edge, floating ones would cover them.
+  const floating = noFloatingOnPhone ? "max-md:hidden" : "contents";
+  if (!isEnabled("footer", moduleStates))
+    return (
+      <div className={floating}>
+        <BackToTopButton />
+      </div>
+    );
 
   const { footer } = headings;
   const whatsappHref = getWhatsappHref(
@@ -43,7 +50,7 @@ export default async function SiteFooter({ onHomePage = false }) {
       <footer
         id={onHomePage ? "contact" : undefined}
         className={`flex flex-col items-center justify-center bg-gray-900 py-16 text-center text-white dark:bg-black ${
-          onHomePage ? "min-h-[calc(100vh-88px)]" : ""
+          onHomePage ? "min-h-[calc(100vh-97px)] md:min-h-[calc(100vh-129px)]" : ""
         }`}
         style={onHomePage ? { order: 999 } : undefined}
       >
@@ -78,6 +85,7 @@ export default async function SiteFooter({ onHomePage = false }) {
         )}
       </footer>
 
+      <div className={floating}>
       <FloatingWhatsApp />
       {/* Stacked left of WhatsApp, same corner, same row: the red call icon (any site with a
           phone number, hidden if none is set), then the Doctor Finder bubble further left
@@ -85,6 +93,7 @@ export default async function SiteFooter({ onHomePage = false }) {
       <FloatingCallButton />
       {isEnabled("doctors", moduleStates) && <DoctorChatWidget />}
       <BackToTopButton />
+      </div>
     </>
   );
 }
