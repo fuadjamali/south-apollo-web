@@ -2,8 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { updateSectionHeading, SECTION_DEFS } from "@/lib/sectionHeadings";
+import { requireAdmin } from "@/lib/adminAuth";
 
 export async function updateSectionHeadingAction(prevState, formData) {
+  await requireAdmin();
   const key = formData.get("key")?.toString();
   if (!SECTION_DEFS.some((s) => s.key === key)) {
     return { error: "Unknown section." };

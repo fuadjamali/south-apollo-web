@@ -1,4 +1,5 @@
 import AdminHeader from "@/components/AdminHeader";
+import { requireAdmin } from "@/lib/adminAuth";
 import { PLAN, getModuleStates, isEnabled, isNavItemEnabled } from "@/lib/plan";
 import { getBusinessInfo } from "@/lib/businessInfo";
 import { getAdminNavTree } from "@/lib/adminNavItems";
@@ -16,6 +17,9 @@ function filterNav(nav, states) {
 }
 
 export default async function AdminLayout({ children }) {
+  // A second lock behind the route guard.
+  await requireAdmin();
+
   const [moduleStates, business, adminNav] = await Promise.all([
     getModuleStates(),
     getBusinessInfo(),

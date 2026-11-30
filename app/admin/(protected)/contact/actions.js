@@ -2,8 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { updateContactInfo } from "@/lib/contactInfo";
+import { requireAdmin } from "@/lib/adminAuth";
 
 export async function updateContactInfoAction(formData) {
+  await requireAdmin();
   const heading = formData.get("heading")?.toString().trim() || "Contact Us";
   const subheading = formData.get("subheading")?.toString().trim() || "";
   const address = formData.get("address")?.toString().trim() || "";

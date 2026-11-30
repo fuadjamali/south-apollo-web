@@ -2,8 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { updateRootAlert } from "@/lib/rootAlert";
+import { requireAdmin } from "@/lib/adminAuth";
 
 export async function updateRootAlertAction(prevState, formData) {
+  await requireAdmin();
   const enabled = formData.get("enabled") === "on";
   const message = formData.get("message")?.toString().trim();
   if (enabled && !message) {

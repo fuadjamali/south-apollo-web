@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createBranch, updateBranch, deleteBranch } from "@/lib/branches";
+import { requireAdmin } from "@/lib/adminAuth";
 
 const TEXT = ["name_en", "name_bn", "intro_en", "intro_bn", "address_en", "address_bn", "phones", "map_query"];
 
@@ -21,6 +22,7 @@ function refresh() {
 }
 
 export async function createBranchAction(prevState, formData) {
+  await requireAdmin();
   const data = readForm(formData);
   if (!data.name_en) return { error: "Enter the branch name in English." };
   await createBranch(data);
@@ -29,6 +31,7 @@ export async function createBranchAction(prevState, formData) {
 }
 
 export async function updateBranchAction(id, prevState, formData) {
+  await requireAdmin();
   const data = readForm(formData);
   if (!data.name_en) return { error: "Enter the branch name in English." };
   await updateBranch(id, data);
@@ -37,6 +40,7 @@ export async function updateBranchAction(id, prevState, formData) {
 }
 
 export async function deleteBranchAction(formData) {
+  await requireAdmin();
   const id = formData.get("id");
   if (!id) return;
   await deleteBranch(id);

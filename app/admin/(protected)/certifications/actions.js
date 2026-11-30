@@ -9,6 +9,7 @@ import {
   getCertification,
 } from "@/lib/certifications";
 import { uploadImage, deleteImage } from "@/lib/blob";
+import { requireAdmin } from "@/lib/adminAuth";
 
 function readForm(formData) {
   return {
@@ -18,6 +19,7 @@ function readForm(formData) {
 }
 
 export async function createCertificationAction(formData) {
+  await requireAdmin();
   const data = readForm(formData);
   if (!data.name) return;
 
@@ -31,6 +33,7 @@ export async function createCertificationAction(formData) {
 }
 
 export async function updateCertificationAction(id, formData) {
+  await requireAdmin();
   const data = readForm(formData);
   if (!data.name) return;
 
@@ -51,6 +54,7 @@ export async function updateCertificationAction(id, formData) {
 }
 
 export async function deleteCertificationAction(formData) {
+  await requireAdmin();
   const id = formData.get("id");
   if (!id) return;
 

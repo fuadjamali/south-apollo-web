@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createPhoto, updatePhoto, deletePhoto, getPhoto } from "@/lib/gallery";
 import { uploadImageCompressed, deleteImage } from "@/lib/blob";
+import { requireAdmin } from "@/lib/adminAuth";
 
 function readForm(formData) {
   return {
@@ -21,6 +22,7 @@ function readForm(formData) {
 }
 
 export async function createPhotoAction(formData) {
+  await requireAdmin();
   const data = readForm(formData);
 
   const image = await uploadImageCompressed(formData.get("imageFile"), "gallery");
@@ -36,6 +38,7 @@ export async function createPhotoAction(formData) {
 }
 
 export async function updatePhotoAction(id, formData) {
+  await requireAdmin();
   const data = readForm(formData);
 
   const existing = await getPhoto(id);
@@ -57,6 +60,7 @@ export async function updatePhotoAction(id, formData) {
 }
 
 export async function deletePhotoAction(formData) {
+  await requireAdmin();
   const id = formData.get("id");
   if (!id) return;
 

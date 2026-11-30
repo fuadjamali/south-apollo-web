@@ -14,6 +14,7 @@ import {
 } from "@/lib/doctors";
 import { uploadImage, deleteImage } from "@/lib/blob";
 import { APPOINTMENT_STATUSES, updateAppointment } from "@/lib/doctorAppointments";
+import { requireAdmin } from "@/lib/adminAuth";
 
 const TEXT_FIELDS = [
   "name_en",
@@ -57,6 +58,7 @@ function refresh() {
 }
 
 export async function createDoctorAction(prevState, formData) {
+  await requireAdmin();
   const data = readDoctorForm(formData);
   const error = validateDoctor(data);
   if (error) return { error };
@@ -73,6 +75,7 @@ export async function createDoctorAction(prevState, formData) {
 }
 
 export async function updateDoctorAction(id, prevState, formData) {
+  await requireAdmin();
   const data = readDoctorForm(formData);
   const error = validateDoctor(data);
   if (error) return { error };
@@ -100,6 +103,7 @@ export async function updateDoctorAction(id, prevState, formData) {
 }
 
 export async function deleteDoctorAction(formData) {
+  await requireAdmin();
   const id = formData.get("id");
   if (!id) return;
 
@@ -114,6 +118,7 @@ export async function deleteDoctorAction(formData) {
 // Navigation's and Hero's own reorder actions — `_parentId` is unused here (doctors aren't
 // nested), kept only so the component's (parentId, orderedIds) signature stays uniform.
 export async function reorderDoctorsAction(_parentId, orderedIds) {
+  await requireAdmin();
   await setDoctorOrder(orderedIds);
   refresh();
 }
@@ -132,6 +137,7 @@ function readSpecialtyForm(formData) {
 }
 
 export async function createSpecialtyAction(prevState, formData) {
+  await requireAdmin();
   const data = readSpecialtyForm(formData);
   if (!data.nameEn) return { error: "Enter the specialty name in English." };
   await createSpecialty(data);
@@ -140,6 +146,7 @@ export async function createSpecialtyAction(prevState, formData) {
 }
 
 export async function updateSpecialtyAction(id, prevState, formData) {
+  await requireAdmin();
   const data = readSpecialtyForm(formData);
   if (!data.nameEn) return { error: "Enter the specialty name in English." };
   await updateSpecialty(id, data);
@@ -148,6 +155,7 @@ export async function updateSpecialtyAction(id, prevState, formData) {
 }
 
 export async function deleteSpecialtyAction(formData) {
+  await requireAdmin();
   const id = formData.get("id");
   if (!id) return;
   await deleteSpecialty(id);
@@ -158,6 +166,7 @@ export async function deleteSpecialtyAction(formData) {
 // ---------- Appointment requests ----------
 
 export async function updateAppointmentAction(formData) {
+  await requireAdmin();
   const id = parseInt(formData.get("id"), 10);
   const status = formData.get("status")?.toString() || "";
   const staffNote = formData.get("staffNote")?.toString().trim().slice(0, 500) || "";

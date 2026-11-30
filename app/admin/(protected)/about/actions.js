@@ -3,8 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { getAboutInfo, updateAboutInfo } from "@/lib/aboutInfo";
 import { uploadImage, deleteImage } from "@/lib/blob";
+import { requireAdmin } from "@/lib/adminAuth";
 
 export async function updateAboutInfoAction(prevState, formData) {
+  await requireAdmin();
   const heading = formData.get("heading")?.toString().trim();
   if (!heading) {
     return { error: "Heading can't be empty." };
