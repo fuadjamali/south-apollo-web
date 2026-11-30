@@ -20,7 +20,7 @@ const initials = (name) =>
     .join("")
     .toUpperCase();
 
-export default function DoctorProfileCard({ doctor, locale, t, hotline, full = false }) {
+export default function DoctorProfileCard({ doctor, locale, t, hotline, full = false, showNumber = false }) {
   const name = pick(doctor, "name", locale);
   const specialty = pick(doctor, "specialty", locale);
   const phone = doctor.serial_phone || hotline;
@@ -107,7 +107,8 @@ export default function DoctorProfileCard({ doctor, locale, t, hotline, full = f
         )}
       </div>
 
-      <div className={`mt-4 grid grid-cols-1 gap-2 ${phone && doctor.book_url ? "@[22rem]:grid-cols-2" : ""}`}>
+      {/* With the number written out, the buttons need a line each on a computer. */}
+      <div className={`mt-4 grid grid-cols-1 gap-2 ${phone && doctor.book_url ? `@[22rem]:grid-cols-2 ${showNumber ? "md:!grid-cols-1" : ""}` : ""}`}>
         {doctor.book_url && (
           <a
             href={doctor.book_url}
@@ -124,7 +125,11 @@ export default function DoctorProfileCard({ doctor, locale, t, hotline, full = f
             aria-label={`${t("doctors.callSerial")} ${phone}`}
           >
             <IconPhone size={16} aria-hidden="true" />
-            {t("doctors.callSerial")}
+            {/* A computer may not be able to call, so the number is there to read. One span: no gap before the colon. */}
+            <span>
+              {t("doctors.callSerial")}
+              {showNumber && <span className="max-md:hidden">: {phone}</span>}
+            </span>
           </a>
         )}
       </div>

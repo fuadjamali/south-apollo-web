@@ -8,10 +8,11 @@ import DoctorProfileCard from "@/components/DoctorProfileCard";
 import { doctorsForProblem } from "@/lib/doctorSearch";
 import { feeSteps, filterDoctors, liveShortcuts } from "@/lib/doctorFilters";
 import { addDays, clinicNow, dayLabel, hoursText, localDigits, nextVisit, sessionsOn } from "@/lib/visitingDays";
+import { sharedNumber } from "@/lib/serialNumber";
 
-// Find a Doctor on a phone (components/DoctorFinder.js shows it below the `md` width). The search, the chosen problem
-// and specialty belong to the finder, so they are the same as on a wider screen; the day, fee, online and shortcut
-// choices are only here.
+// Find a Doctor, drawn the same way on phones and computers: compact rows (two across on a wide screen), the search
+// and filters kept at the top, and a doctor's details in a panel. The search, the chosen problem and specialty belong
+// to components/DoctorFinder.js; the day, fee, online and shortcut choices are only here.
 
 const PAGE = 10;
 const NO_EXTRAS = { shortcut: null, day: null, online: false, maxFee: null };
@@ -34,7 +35,7 @@ function Option({ label, side, selected, onClick }) {
       type="button"
       onClick={onClick}
       aria-pressed={selected}
-      className={`flex w-full items-center justify-between gap-3 border-b border-border py-3 text-left text-[15px] ${selected ? "font-bold text-primary" : ""}`}
+      className={`flex w-full cursor-pointer items-center justify-between gap-3 border-b border-border py-3 text-left text-[15px] ${selected ? "font-bold text-primary" : ""}`}
     >
       <span className="flex min-w-0 items-center gap-1.5">
         {selected && <IconCheck size={16} className="shrink-0" aria-hidden="true" />}
@@ -45,14 +46,30 @@ function Option({ label, side, selected, onClick }) {
   );
 }
 
-function DoctorRow({ doctor, when, today, phone, onOpen }) {
+// `shared`: every doctor has the same serial number, which a computer then shows once above the list instead of on
+// each row. A phone keeps the call button, where a tap dials.
+function DoctorRow({ doctor, when, today, phone, shared, hidden, onOpen }) {
   const locale = useLocale();
   const t = useT();
   const name = pick(doctor, "name", locale);
 
   return (
-    <li className="flex items-center gap-2.5 border-b border-border px-4 py-3">
-      <button type="button" onClick={onOpen} aria-haspopup="dialog" className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
+    <li
+      hidden={hidden}
+      className={`${hidden ? "" : "flex"} items-center gap-2.5 border-b border-border px-4 py-3 md:rounded-2xl md:border md:bg-surface md:hover:border-primary md:hover:shadow-md`}
+    >
+      {/* A real link to the doctor's own page, for search engines and "open in new tab". A plain click or tap shows
+          the details here instead, so the visitor keeps their place. */}
+      <a
+        href={doctor.page_url}
+        onClick={(e) => {
+          if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          onOpen();
+        }}
+        aria-haspopup="dialog"
+        className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+      >
         {doctor.photo ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={doctor.photo} alt="" loading="lazy" className="h-16 w-13 shrink-0 rounded-xl border border-border object-cover" />
@@ -62,17 +79,17 @@ function DoctorRow({ doctor, when, today, phone, onOpen }) {
           </span>
         )}
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-bold leading-snug">{name}</span>
-          <span className="block truncate text-xs text-muted">{pick(doctor, "specialty", locale)}</span>
-          <span className={`mt-0.5 block text-xs leading-snug ${today ? "font-bold text-green-700 dark:text-green-400" : "font-semibold"}`}>{when}</span>
+          <span className="block text-sm font-bold leading-snug md:text-[15px]">{name}</span>
+          <span className="block truncate text-xs text-muted md:text-[13px]">{pick(doctor, "specialty", locale)}</span>
+          <span className={`mt-0.5 block text-xs leading-snug md:text-[13px] ${today ? "font-bold text-green-700 dark:text-green-400" : "font-semibold"}`}>{when}</span>
         </span>
-      </button>
+      </a>
       <div className="flex shrink-0 flex-col gap-1.5">
         {doctor.book_url && (
           <a
             href={doctor.book_url}
             aria-label={`${t("doctors.book")}: ${name}`}
-            className="inline-flex min-h-9 min-w-16 items-center justify-center rounded-full bg-accent px-3 text-sm font-bold text-accent-foreground"
+            className="inline-flex min-h-9 min-w-16 items-center justify-center rounded-full bg-accent px-3 text-sm font-bold text-accent-foreground hover:brightness-90 md:min-w-24"
           >
             {t("doctors.phone.book")}
           </a>
@@ -81,10 +98,22 @@ function DoctorRow({ doctor, when, today, phone, onOpen }) {
           <a
             href={telHref(phone)}
             aria-label={`${t("doctors.callSerial")}: ${name}, ${phone}`}
-            className="inline-flex min-h-9 min-w-16 items-center justify-center rounded-full border border-primary text-primary"
+            className={`inline-flex min-h-9 min-w-16 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-primary px-2 text-primary hover:bg-primary/10 ${shared ? "md:hidden" : ""}`}
           >
             <IconPhone size={17} aria-hidden="true" />
+            {!shared && <span className="text-xs font-semibold max-md:hidden">{phone}</span>}
           </a>
+        )}
+        {(shared || !phone) && (
+          <button
+            type="button"
+            onClick={onOpen}
+            aria-haspopup="dialog"
+            aria-label={`${t("doctors.phone.details")}: ${name}`}
+            className="cursor-pointer text-[13px] font-bold text-primary hover:underline max-md:hidden"
+          >
+            {t("doctors.phone.detailsShort")}
+          </button>
         )}
       </div>
     </li>
@@ -123,14 +152,9 @@ export default function DoctorFinderPhone({
     const refresh = () => setNow(clinicNow());
     const first = setTimeout(refresh, 0);
     const every = setInterval(refresh, 60_000);
-    // The panel belongs to the phone layout: widening the screen must not leave it holding the page.
-    const wide = window.matchMedia("(min-width: 48rem)");
-    const shut = () => wide.matches && setSheet(null);
-    wide.addEventListener("change", shut);
     return () => {
       clearTimeout(first);
       clearInterval(every);
-      wide.removeEventListener("change", shut);
     };
   }, []);
 
@@ -148,6 +172,7 @@ export default function DoctorFinderPhone({
   const specialty = specialties.find((s) => s.id === specialtyId) || null;
   const shortcuts = liveShortcuts(doctors);
   const fees = feeSteps(doctors);
+  const shared = Boolean(sharedNumber(doctors, hotline));
   const set = (change) => setExtras({ ...applied, ...change });
   const close = () => setSheet(null);
 
@@ -183,7 +208,7 @@ export default function DoctorFinderPhone({
         setSheet({ type: id });
       }}
       aria-haspopup="dialog"
-      className={`flex min-w-0 flex-auto items-center justify-center gap-0.5 rounded-xl border px-1 py-2 text-[13px] font-semibold ${
+      className={`flex min-w-0 flex-auto cursor-pointer items-center justify-center gap-0.5 rounded-xl border px-1 py-2 text-[13px] font-semibold md:flex-none md:px-4 md:py-2.5 md:text-sm ${
         active ? "border-primary bg-primary/10 text-primary" : "border-border bg-surface"
       }`}
     >
@@ -193,7 +218,7 @@ export default function DoctorFinderPhone({
   );
 
   const pill = (active) =>
-    `shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-[13px] font-semibold ${
+    `shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-3.5 py-1.5 text-[13px] font-semibold ${
       active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-surface"
     }`;
 
@@ -307,7 +332,7 @@ export default function DoctorFinderPhone({
         <BottomSheet title={t("doctors.phone.details")} onClose={close}>
           {/* The same card as on a wider screen, without its own frame. */}
           <div className="[&>article]:border-0 [&>article]:p-0 [&>article]:shadow-none">
-            <DoctorProfileCard doctor={doctor} locale={locale} t={t} hotline={hotline} />
+            <DoctorProfileCard doctor={doctor} locale={locale} t={t} hotline={hotline} showNumber />
           </div>
           {whatsappHref && (
             <a
@@ -327,8 +352,8 @@ export default function DoctorFinderPhone({
   return (
     <div>
       {/* Search and filters stay at the top of the screen; the site header scrolls away above them. */}
-      <div className="sticky top-0 z-[15] border-b border-border bg-background px-4 pb-2.5 pt-2">
-        <div className="relative">
+      <div className="sticky top-0 z-[15] border-b border-border bg-background px-4 pb-2.5 pt-2 md:flex md:items-center md:gap-2.5 md:px-6 md:py-2.5">
+        <div className="relative md:min-w-0 md:flex-1">
           <IconSearch size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
           <input
             type="search"
@@ -347,7 +372,7 @@ export default function DoctorFinderPhone({
             </button>
           )}
         </div>
-        <div className="mt-2 flex gap-1.5">
+        <div className="mt-2 flex gap-1.5 md:mt-0 md:shrink-0 md:gap-2">
           {finder.areas.length > 0 && filterButton("problem", Boolean(problem), t("doctors.phone.problem"))}
           {filterButton("specialty", Boolean(specialtyId), t("doctors.phone.specialty"))}
           {filterButton("day", Boolean(day), t("doctors.phone.day"))}
@@ -356,7 +381,7 @@ export default function DoctorFinderPhone({
       </div>
 
       {shortcuts.length > 0 && (
-        <div className="flex gap-2 overflow-x-auto px-4 pt-2.5 [scrollbar-width:none]">
+        <div className="flex gap-2 overflow-x-auto px-4 pt-2.5 [scrollbar-width:none] md:flex-wrap md:px-6">
           {shortcuts.map((s) => (
             <button key={s.id} type="button" aria-pressed={applied.shortcut === s.id} onClick={() => chooseShortcut(s.id)} className={pill(applied.shortcut === s.id)}>
               {t(`doctors.phone.shortcut.${s.id}`)}
@@ -366,14 +391,14 @@ export default function DoctorFinderPhone({
       )}
 
       {chips.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 px-4 pt-2.5">
+        <div className="flex flex-wrap gap-1.5 px-4 pt-2.5 md:px-6">
           {chips.map((c) => (
             <button
               key={c.id}
               type="button"
               onClick={c.remove}
               aria-label={t("doctors.phone.remove", { filter: c.text })}
-              className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-left text-xs font-semibold text-primary-foreground"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-primary px-3 py-1 text-left text-xs font-semibold text-primary-foreground"
             >
               {c.text}
               <IconX size={13} className="shrink-0" aria-hidden="true" />
@@ -382,10 +407,10 @@ export default function DoctorFinderPhone({
         </div>
       )}
 
-      {alert && <div className="px-4">{alert}</div>}
+      {alert && <div className="px-4 md:px-6">{alert}</div>}
 
       {suggestions.length > 0 && (
-        <div className="flex items-center gap-2 overflow-x-auto px-4 pt-2.5 [scrollbar-width:none]">
+        <div className="flex items-center gap-2 overflow-x-auto px-4 pt-2.5 [scrollbar-width:none] md:flex-wrap md:px-6">
           <span className="shrink-0 text-xs font-semibold text-muted">{t("doctors.suggested")}</span>
           {suggestions.map((s) => (
             <button
@@ -404,7 +429,7 @@ export default function DoctorFinderPhone({
         </div>
       )}
 
-      <p className="px-4 pb-1 pt-2.5 text-xs text-muted" aria-live="polite">
+      <p className="px-4 pb-1 pt-2.5 text-xs text-muted md:px-6 md:pb-2 md:text-sm" aria-live="polite">
         {countText(found.length)}
         {loose && found.length > 0 && <> · {t("doctors.looseMatch")}</>}
       </p>
@@ -425,16 +450,28 @@ export default function DoctorFinderPhone({
           </div>
         </div>
       ) : (
-        <ul>
-          {found.slice(0, shown).map((d) => (
-            <DoctorRow key={d.id} doctor={d} {...visitLine(d)} phone={d.serial_phone || hotline} onOpen={() => setSheet({ type: "doctor", slug: d.slug })} />
+        <ul className="md:grid md:gap-2.5 md:px-6 lg:grid-cols-2">
+          {found.map((d, i) => (
+            <DoctorRow
+              key={d.id}
+              doctor={d}
+              {...visitLine(d)}
+              phone={d.serial_phone || hotline}
+              shared={shared}
+              hidden={i >= shown}
+              onOpen={() => setSheet({ type: "doctor", slug: d.slug })}
+            />
           ))}
         </ul>
       )}
 
       {found.length > shown && (
         <div className="px-4 py-4">
-          <button type="button" onClick={() => setPage({ key, count: shown + PAGE })} className="w-full rounded-full border border-primary py-3 text-sm font-bold text-primary">
+          <button
+            type="button"
+            onClick={() => setPage({ key, count: shown + PAGE })}
+            className="w-full cursor-pointer rounded-full border border-primary py-3 text-sm font-bold text-primary hover:bg-primary/10 md:mx-auto md:block md:w-80"
+          >
             {t("doctors.phone.showMore", { count: number(Math.min(PAGE, found.length - shown)), left: number(found.length - shown) })}
           </button>
         </div>

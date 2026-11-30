@@ -10,6 +10,7 @@ import { getHealthCheckupPage } from "@/lib/healthPackages";
 import { getSocialSettings, getWhatsappHref } from "@/lib/socialSettings";
 import { getModuleStates, isEnabled } from "@/lib/plan";
 import { clinicNow } from "@/lib/visitingDays";
+import { sharedNumber } from "@/lib/serialNumber";
 
 export const dynamic = "force-dynamic";
 
@@ -37,24 +38,28 @@ export default async function DoctorsPage({ searchParams }) {
   // clinic's number in JafzBiz. A doctor's own serial number comes first.
   const hotline = hotlineFor(directory, checkupPage);
   const listed = directory.status === "ready" && directory.doctors.length > 0;
-  // On a phone WhatsApp is in each doctor's details, under the same Feature Config switch as the floating button.
+  const serial = listed ? sharedNumber(directory.doctors, hotline) : "";
+  // WhatsApp is in each doctor's details, under the same Feature Config switch as the floating button.
   const whatsappHref = isEnabled("footer", moduleStates) ? getWhatsappHref(socialSettings) : null;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <SiteHeader {...headerProps} compactOnPhone={listed} callNumber={hotline} />
+      <SiteHeader {...headerProps} compact={listed} callNumber={hotline} />
 
       <main>
-        {/* On a phone only a small heading, so the search and the first doctors are on the first screen. */}
-        <section className="border-b border-border bg-surface-alt max-md:border-0 max-md:bg-transparent">
-          <div className="mx-auto max-w-4xl px-6 py-14 text-center max-md:px-4 max-md:pb-0 max-md:pt-3 max-md:text-left">
-            <p className="text-sm font-semibold uppercase tracking-wide text-accent max-md:hidden">{t("doctors.eyebrow")}</p>
-            <h1 className="mt-2 text-3xl font-bold sm:text-4xl max-md:mt-0 max-md:text-lg">{t("doctors.heading")}</h1>
-            <p className="mx-auto mt-4 max-w-2xl text-muted max-md:hidden">{t("doctors.intro")}</p>
+        {/* Only a small heading, so the search and the first doctors are on the first screen. */}
+        <section className="mx-auto max-w-6xl">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-4 pt-3 md:px-6 md:pt-5">
+            <h1 className="text-lg font-bold md:text-2xl">{t("doctors.heading")}</h1>
+            {serial && (
+              <a href={`tel:${serial.replace(/[^\d+]/g, "")}`} className="text-sm font-bold text-primary hover:underline max-md:hidden">
+                {t("doctors.callSerial")}: {serial}
+              </a>
+            )}
           </div>
         </section>
 
-        <section className={`mx-auto max-w-6xl px-6 py-10 ${listed ? "max-md:px-0 max-md:pb-4 max-md:pt-0" : ""}`}>
+        <section className={`mx-auto max-w-6xl ${listed ? "pb-4 md:pb-10" : "px-6 py-10"}`}>
           {listed ? (
             <DoctorFinder
               {...toPublicDirectory(directory)}
@@ -70,7 +75,7 @@ export default async function DoctorsPage({ searchParams }) {
         </section>
       </main>
 
-      <SiteFooter noFloatingOnPhone={listed} />
+      <SiteFooter noFloating={listed} />
     </div>
   );
 }

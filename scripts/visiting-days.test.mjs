@@ -4,6 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { addDays, clinicNow, dayLabel, hoursText, nextVisit, sessionsOn } from "../lib/visitingDays.js";
 import { feeSteps, filterDoctors, inShortcut, liveShortcuts } from "../lib/doctorFilters.js";
+import { sharedNumber } from "../lib/serialNumber.js";
 
 // 30 November 2026 is a Monday (day 1).
 const now = { date: "2026-11-30", time: "18:00" };
@@ -74,6 +75,15 @@ test("the filters work together", () => {
   assert.equal(slugs(filterDoctors(doctors, { online: true }, now)), "a");
   // No fee given is not claimed to be within an amount.
   assert.equal(slugs(filterDoctors(doctors, { maxFee: 800 }, now)), "ad");
+});
+
+test("one serial number is shown once only when every doctor has it", () => {
+  assert.equal(sharedNumber([{ serial_phone: "017" }, { serial_phone: "017" }], "096"), "017");
+  assert.equal(sharedNumber([{ serial_phone: "017" }, { serial_phone: "018" }], "096"), "");
+  // A doctor without one is reached on the clinic's number.
+  assert.equal(sharedNumber([{ serial_phone: null }, { serial_phone: "096" }], "096"), "096");
+  assert.equal(sharedNumber([{ serial_phone: "017" }, { serial_phone: null }], "096"), "");
+  assert.equal(sharedNumber([{ serial_phone: null }], ""), "");
 });
 
 test("only fee amounts that change the list are offered", () => {
