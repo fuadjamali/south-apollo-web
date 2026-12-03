@@ -17,7 +17,7 @@ export default function CheckoutForm({ member }) {
   useEffect(() => {
     if (state?.success && state?.orderNumber) {
       clearCart();
-      router.push(`/order-confirmation/${state.orderNumber}`);
+      router.push(`/order-confirmation/${state.orderNumber}?k=${encodeURIComponent(state.viewKey)}`);
     }
     // clearCart/router are stable across renders; only re-run when the order actually succeeds.
     // eslint-disable-next-line react-hooks/exhaustive-deps

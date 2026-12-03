@@ -54,7 +54,7 @@ export async function placeBookingAction(prevState, formData) {
       startTime,
       memberAccountId,
     });
-    return { success: true, bookingNumber: booking.bookingNumber };
+    return { success: true, bookingNumber: booking.bookingNumber, viewKey: booking.viewKey };
   } catch (err) {
     return { error: t(KNOWN_ERRORS[err.message] || "booking.errorBook") };
   }

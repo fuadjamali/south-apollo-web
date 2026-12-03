@@ -13,9 +13,15 @@ const SECURITY_HEADERS = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   // The site never needs these device features.
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  // The parts of a Content-Security-Policy that cannot break the Google Map, WhatsApp links or
+  // Blob pictures: no other site may frame a page, no plugins, the page's base address and the
+  // targets of its forms stay on this site. Which scripts may run is still not limited (see above).
+  { key: "Content-Security-Policy", value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" },
 ];
 
 const nextConfig = {
+  // Do not name the framework in every answer.
+  poweredByHeader: false,
   experimental: {
     serverActions: {
       // Matches lib/blob.js's MAX_UPLOAD_BYTES and Vercel's own hard ceiling for

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import Logo from "@/components/Logo";
 import { getBookingByNumber } from "@/lib/bookings";
+import { matchesViewKey } from "@/lib/viewKey";
 import { getBusinessInfo } from "@/lib/businessInfo";
 import { buildPageMetadata } from "@/lib/seo";
 import { getT } from "@/lib/i18n/server";
@@ -23,15 +24,16 @@ function formatTime(t) {
   return t?.slice(0, 5);
 }
 
-export default async function BookingConfirmationPage({ params }) {
-  const { bookingNumber } = await params;
+export default async function BookingConfirmationPage({ params, searchParams }) {
+  const [{ bookingNumber }, { k }] = await Promise.all([params, searchParams]);
   const [booking, business, { locale, t }] = await Promise.all([
     getBookingByNumber(bookingNumber),
     getBusinessInfo(),
     getT(),
   ]);
 
-  if (!booking) {
+  // Opens only with the private key the visitor was sent to (lib/viewKey.js): the numbers count up.
+  if (!booking || !matchesViewKey(booking.view_key, k)) {
     notFound();
   }
 
