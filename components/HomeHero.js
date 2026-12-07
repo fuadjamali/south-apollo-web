@@ -1,4 +1,3 @@
-import Image from "next/image";
 import {
   IconSearch,
   IconStethoscope,
@@ -11,9 +10,13 @@ import {
 } from "@tabler/icons-react";
 import { Eyebrow } from "@/components/HomeSectionHead";
 import HomeHeroVideo from "@/components/HomeHeroVideo";
+import SectionPhoto from "@/components/SectionPhoto";
+import { sectionText } from "@/lib/homeContentShape";
 import { clinicNow, sessionsOn, localDigits } from "@/lib/visitingDays";
 import heroPoster from "@/public/images/home/hero-poster.webp";
 import callCentre from "@/public/images/home/call-centre-agent.webp";
+
+export const HERO_PHOTOS = { main: heroPoster, small: callCentre };
 
 const tel = (number) => `tel:${number.replace(/[^\d+]/g, "")}`;
 
@@ -26,7 +29,8 @@ function pick(row, field, locale) {
 // The home page's top section (Admin → Hero → "Clinic hero"): headline, doctor search, live
 // numbers, the clinic film (computers) or its still (phones), and a bar of quick links that
 // overlaps the bottom edge. Replaces the slide carousel; one photo instead of six keeps the
-// phone page fast. Every number comes from the live data, so nothing here goes stale.
+// phone page fast. Every number comes from the live data, so nothing here goes stale. `content`
+// is what the admin changed (lib/homeContentShape.js): words, photos, film and quick links.
 export default function HomeHero({
   t,
   locale,
@@ -37,7 +41,11 @@ export default function HomeHero({
   hotline,
   whatsappHref,
   packagesFrom,
+  content = {},
 }) {
+  const text = sectionText(content, "hero", locale, t);
+  const photos = content.photos || {};
+  const hidden = new Set(content.hiddenLinks);
   const num = (n) => localDigits(n, locale);
   const now = clinicNow();
   const doctorsToday = doctors.filter((d) => sessionsOn(d, now.date, now).length > 0).length;
@@ -53,35 +61,35 @@ export default function HomeHero({
     .map((p) => ({ id: p.id, label: pick(p, "name", locale) }));
 
   const trust = [
-    { value: t("hero.yearsValue"), label: t("hero.statYears") },
+    { value: text("yearsValue"), label: t("hero.statYears") },
     doctors.length > 0 && { value: num(doctors.length), label: t("hero.statDoctors") },
     departmentCount > 0 && { value: num(departmentCount), label: t("hero.statDepartments") },
     branchCount > 0 && { value: num(branchCount), label: t("hero.statBranches") },
   ].filter(Boolean);
 
   const tiles = [
-    doctors.length > 0 && {
+    doctors.length > 0 && !hidden.has("findDoctor") && {
       href: "/doctors",
       Icon: IconUserSearch,
       tint: "bg-primary/10 text-primary",
       title: t("quick.findDoctor"),
       text: t("quick.findDoctorText", { doctors: num(doctors.length), departments: num(departmentCount) }),
     },
-    packagesFrom > 0 && {
+    packagesFrom > 0 && !hidden.has("checkup") && {
       href: "/health-checkup",
       Icon: IconHeartbeat,
       tint: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400",
       title: t("quick.checkup"),
       text: t("quick.checkupText", { price: `৳${num(packagesFrom.toLocaleString("en-US"))}` }),
     },
-    branchCount > 0 && {
+    branchCount > 0 && !hidden.has("branches") && {
       href: "#branches",
       Icon: IconMapPin,
       tint: "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400",
       title: t("quick.branches"),
       text: t("quick.branchesText"),
     },
-    whatsappHref && {
+    whatsappHref && !hidden.has("whatsapp") && {
       href: whatsappHref,
       external: true,
       Icon: IconBrandWhatsapp,
@@ -90,24 +98,30 @@ export default function HomeHero({
       text: t("quick.whatsappText"),
     },
   ].filter(Boolean);
-  const cols = tiles.length + (hotline ? 1 : 0);
-  const lgCols = { 2: "lg:grid-cols-2", 3: "lg:grid-cols-3", 4: "lg:grid-cols-4", 5: "lg:grid-cols-5" }[cols] || "lg:grid-cols-5";
+  const callTile = hotline && !hidden.has("hotline");
+  const cols = tiles.length + (callTile ? 1 : 0);
+  const lgCols = { 1: "lg:grid-cols-1", 2: "lg:grid-cols-2", 3: "lg:grid-cols-3", 4: "lg:grid-cols-4", 5: "lg:grid-cols-5" }[cols] || "lg:grid-cols-5";
 
   return (
     <div style={{ order: -1 }}>
       <section className="relative overflow-hidden bg-[radial-gradient(1200px_500px_at_85%_0%,#dcebff_0%,transparent_60%),linear-gradient(180deg,#f6f9ff,#ffffff)] pb-28 pt-9 dark:bg-[linear-gradient(180deg,var(--surface-alt),var(--background))] lg:pb-32 lg:pt-16">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-14 2xl:max-w-7xl">
           <div>
-            <Eyebrow>{t("hero.eyebrow")}</Eyebrow>
+            <Eyebrow>{text("eyebrow")}</Eyebrow>
             <h1 className="mt-4 text-[clamp(2.25rem,4.4vw,3.25rem)] font-extrabold leading-[1.12] tracking-tight">
-              {t("hero.title1")}
+              {text("title1")}
               <br />
-              <span className="text-primary">{t("hero.title2")}</span>
+              <span className="text-primary">{text("title2")}</span>
               <br />
-              {t("hero.title3")}
+              {text("title3")}
             </h1>
             <p className="mt-5 max-w-xl text-lg text-muted">
-              {doctors.length > 0 ? t("hero.lead", { doctors: num(doctors.length) }) : t("hero.leadShort")}
+              {doctors.length > 0
+                ? text("lead", { doctors: num(doctors.length) })
+                : // The admin's own introduction is used here too, unless it needs the doctor count.
+                  content.text?.lead?.[locale] && !content.text.lead[locale].includes("{doctors}")
+                  ? content.text.lead[locale]
+                  : t("hero.leadShort")}
             </p>
 
             {doctors.length > 0 && (
@@ -161,24 +175,22 @@ export default function HomeHero({
 
           <div className="relative h-[340px] sm:h-[440px] lg:h-[520px]">
             <div className="absolute inset-[0_0_50px_30px] overflow-hidden rounded-[28px] bg-surface-alt shadow-[0_30px_60px_rgb(10_31_68/0.18)] lg:inset-[0_0_70px_50px]">
-              <Image
-                src={heroPoster}
+              <SectionPhoto
+                src={photos.main}
+                fallback={heroPoster}
                 alt={t("hero.videoAlt")}
-                fill
                 preload
                 fetchPriority="high"
-                placeholder="blur"
                 sizes="(min-width: 1280px) 560px, (min-width: 1024px) 45vw, 100vw"
                 className="object-cover"
               />
-              <HomeHeroVideo webm="/videos/hero-loop.webm" mp4="/videos/hero-loop.mp4" />
+              {content.film !== false && <HomeHeroVideo webm="/videos/hero-loop.webm" mp4="/videos/hero-loop.mp4" />}
             </div>
             <div className="absolute bottom-0 left-0 aspect-[4/3] w-[46%] overflow-hidden rounded-[20px] border-[6px] border-surface shadow-[0_10px_30px_rgb(10_31_68/0.12)]">
-              <Image
-                src={callCentre}
+              <SectionPhoto
+                src={photos.small}
+                fallback={callCentre}
                 alt={t("hero.callCentreAlt")}
-                fill
-                placeholder="blur"
                 sizes="(min-width: 1024px) 260px, 46vw"
                 className="object-cover object-[30%_center]"
               />
@@ -231,7 +243,7 @@ export default function HomeHero({
                 <span className="text-[13px] text-muted">{text}</span>
               </a>
             ))}
-            {hotline && (
+            {callTile && (
               <a
                 href={tel(hotline)}
                 className={`bg-accent p-[18px] text-accent-foreground transition hover:brightness-95 sm:p-6 ${

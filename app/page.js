@@ -38,6 +38,7 @@ import { getActiveTeamsWithMembers } from "@/lib/teamMembers";
 import { getActivePartners } from "@/lib/partners";
 import { getRecentItems } from "@/lib/newsEvents";
 import { getStats } from "@/lib/stats";
+import { getHomeContent } from "@/lib/homeContent";
 import { getSteps } from "@/lib/howItWorks";
 import { getRecentPhotos } from "@/lib/gallery";
 import GalleryMarquee from "@/components/GalleryMarquee";
@@ -99,6 +100,7 @@ export default async function Home({ searchParams }) {
     navTree,
     siteText,
     homeLayout,
+    homeContent,
   ] = await Promise.all([
     getModuleStates(),
     getContactInfo(locale),
@@ -110,6 +112,7 @@ export default async function Home({ searchParams }) {
     getNavTree(locale),
     getSiteText(locale),
     getHomeLayout(),
+    getHomeContent(),
   ]);
   const { plans } = siteConfig;
   const {
@@ -416,6 +419,7 @@ export default async function Home({ searchParams }) {
           components/HeroCarousel.js. */}
       {isEnabled("hero", moduleStates) && heroStyle === "clinic" && (
         <HomeHero
+          content={homeContent.hero}
           t={t}
           locale={locale}
           doctors={isEnabled("doctors", moduleStates) ? homeDoctors : []}
@@ -464,6 +468,8 @@ export default async function Home({ searchParams }) {
           clinic's own photos, switchable in Feature Config) */}
       {isEnabled("services", moduleStates) && (
         <HomeServices
+          locale={locale}
+          content={homeContent.services}
           t={t}
           galleryEnabled={isEnabled("gallery", moduleStates)}
           sectionMaxW={sectionMaxW}
@@ -526,12 +532,12 @@ export default async function Home({ searchParams }) {
 
       {/* COMPONENT: why-us (optional — two photos and four reasons; built-in, Feature Config) */}
       {isEnabled("whyUs", moduleStates) && (
-        <HomeWhyUs t={t} sectionMaxW={sectionMaxW} style={{ order: sectionOrder.whyUs }} />
+        <HomeWhyUs t={t} locale={locale} content={homeContent.whyUs} sectionMaxW={sectionMaxW} style={{ order: sectionOrder.whyUs }} />
       )}
 
       {/* COMPONENT: people (optional — patients' faces and the team photo; built-in, Feature Config) */}
       {isEnabled("people", moduleStates) && (
-        <HomePeople t={t} sectionMaxW={sectionMaxW} style={{ order: sectionOrder.people }} />
+        <HomePeople t={t} locale={locale} content={homeContent.people} sectionMaxW={sectionMaxW} style={{ order: sectionOrder.people }} />
       )}
 
       {/* COMPONENT: trusted-by (optional — live from Postgres, editable at /admin/partners;

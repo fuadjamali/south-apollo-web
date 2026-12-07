@@ -74,6 +74,9 @@ const PROTECTED_ROUTES = [
   "/admin/ai-settings",
   "/admin/features",
   "/admin/home-layout",
+  "/admin/home-diagnostics",
+  "/admin/home-why-us",
+  "/admin/home-people",
   "/admin/member-resets",
   "/admin/account-closures",
 ];

@@ -4,12 +4,18 @@ import DeleteButton from "@/components/DeleteButton";
 import NavReorderableList from "@/components/NavReorderableList";
 import HeroHeightForm from "@/components/HeroHeightForm";
 import HeroStyleForm from "@/components/HeroStyleForm";
+import ClinicHeroEditor from "@/components/ClinicHeroEditor";
+import { getHomeContent } from "@/lib/homeContent";
 import { IconPhoto, IconVideo } from "@tabler/icons-react";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminHeroPage() {
-  const [slides, heroSettings] = await Promise.all([getHeroSlides(), getHeroSettings()]);
+  const [slides, heroSettings, homeContent] = await Promise.all([
+    getHeroSlides(),
+    getHeroSettings(),
+    getHomeContent(),
+  ]);
   // The slide controls only affect the "Slides" design, so they are hidden for the clinic hero.
   const usesSlides = heroSettings.style === "slides";
 
@@ -38,6 +44,8 @@ export default async function AdminHeroPage() {
         <div className="mt-6">
           <HeroStyleForm style={heroSettings.style} />
         </div>
+
+        {!usesSlides && <ClinicHeroEditor data={homeContent.hero} />}
 
         {usesSlides && (
           <div className="mt-6">
