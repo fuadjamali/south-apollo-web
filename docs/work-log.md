@@ -13,9 +13,9 @@ that almost certainly represents more real work than its cluster's estimate show
 number here as a floor, not a precise record — useful for a rough sense of where the time went,
 not for billing to the hour.
 
-## 2026-12-07 (~3h 45m) ⚠️
+## 2026-12-07 (~4h 30m) ⚠️
 
-- **15:45 – 17:50** — New home page on branch `home-redesign`, built from
+- **15:45 – 18:35** — New home page on branch `home-redesign`, built from
   `mockup/home-redesign.html` with the clinic's own photos and a short film cut from its video.
   - **Hero:** a "clinic" top section with doctor search, live numbers and quick links. Admin →
     Hero can switch back to the slides.
@@ -40,10 +40,22 @@ not for billing to the hour.
   **Released to live** the same day, then checked on a computer and a phone; one fix followed,
   for the four numbers under the hero search not lining up on phones.
 
+  **Later the same day, after checking on a phone** (each released separately):
+  - **Hero film on phones:** it showed only a still photo there, by design. Phones now play a
+    smaller copy (about 0.8 MB).
+  - **Film saved on the device:** a return visit plays it without downloading. A first try with
+    cache headers alone did not work on the live site and was replaced. Checked live.
+  - **Doctor data:** the server now reuses JafzBiz's answer for 1 minute instead of 5. Pages
+    are never stored on the visitor's device.
+  - **Picture first:** film and photos on the left, and above the headline on a phone.
+  - **No doctor counts:** every counted number of doctors is removed from the public site; the
+    typed "100+ Doctors" stat is the only figure. Checked live.
+  - All 50 tests and the build passed. Not yet tried on a real iPhone or Android phone.
+
   **Still to do in the live Admin:**
   - Settings → Home Page Layout: switch to Default (the sidebar still squeezes the new page).
   - Paste the Maps link into the Sadar Road branch.
-  - Check the "100+ Doctors" stat, and type the Bangla stat labels and tagline in Admin.
+  - Type the Bangla stat labels and tagline in Admin.
   - The Vision card shows the meeting photo uploaded there, in place of the river view; remove
     that picture if the river view should stay.
   - Confirm patients in the photos agreed to appear on the website.
@@ -314,8 +326,8 @@ not for billing to the hour.
 | 2026-09-29 | 1h 00m | 33h 24m |
 | 2026-11-30 | 1h 32m | 34h 56m |
 | 2026-12-03 | 0h 30m | 35h 26m |
-| 2026-12-07 | 3h 45m | **39h 11m** |
+| 2026-12-07 | 4h 30m | **39h 56m** |
 
-**Running total: ~39h 11m** across 22 working days (2026-08-11 → 2026-12-07) — a floor, not a
+**Running total: ~39h 56m** across 22 working days (2026-08-11 → 2026-12-07) — a floor, not a
 ceiling, per the caveats above. Not counted: work with no commit. Add a new dated entry per work
 session going forward; keep the newest at the top.
