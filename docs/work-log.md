@@ -61,13 +61,12 @@ not for billing to the hour.
     on wide screens, and the filter pills wrap on phones. Checked live.
   - **Shared links:** the preview picture is now the clinic logo instead of a lettered tile.
   - **New domain:** `www.southapollo.com` serves the site. JafzBiz was not allowing it for
-    booking; it does now (permission checked, no booking sent).
+    booking; it does now (permission checked, no booking sent). `NEXTAUTH_URL` now names it, so shared
+    links, the sitemap and Google use the new address.
   - All 50 tests and the build passed. Not yet tried on a real iPhone or Android phone.
 
   **Still to do in the live Admin:**
   - Delete the two News & Events placeholders (`NEWS_1_TITLE`, `EVENT_1_TITLE`).
-  - In Vercel (not Admin): set `NEXTAUTH_URL` to `https://www.southapollo.com` and redeploy, so
-    shared links and Google use the new address.
   - Paste the Maps link into the Sadar Road branch.
   - Type the Bangla stat labels and tagline in Admin.
   - The Vision card shows the meeting photo uploaded there, in place of the river view; remove

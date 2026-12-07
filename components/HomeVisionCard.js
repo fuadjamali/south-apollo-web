@@ -45,7 +45,7 @@ export default function HomeVisionCard({ id, data, eyebrow, t, sectionMaxW, styl
             )}
           </div>
           <div className="relative min-h-[240px] lg:min-h-full">
-            <SectionPhoto src={data.image} fallback={riverImg} alt={data.image ? data.heading || "" : t("vision.photoAlt")} sizes="(min-width: 1024px) 540px, 100vw" className="object-cover" />
+            <SectionPhoto src={data.image} fallback={riverImg} alt={data.image ? data.heading || "" : t("vision.photoAlt")} sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
           </div>
         </div>
       </div>

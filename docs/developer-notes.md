@@ -452,6 +452,13 @@ Feature Config.
 - **Doctor counts.** The public site deliberately shows no counted number of doctors (hero, quick
   links, doctor finder, chat); the only figure is the admin-typed stat ("100+ Doctors"). The hero
   picture comes first: left on a computer, on top on a phone (`order-first`).
+- **Home photos.** The pictures in `public/images/home` are frames from the clinic film
+  ("Apollo OVC Revised.mp4", 1920×1080), cropped to 1688×950 to cut off the logo and "25" badge
+  (the three patient faces are 1:1 crops of one frame, so they can't get bigger), lightly sharpened
+  and saved as WebP quality 90. `components/SectionPhoto.js` serves them at quality 90 (allowed in
+  `next.config.mjs` `images.qualities`). Their `sizes` hints are fractions of the screen width, so
+  they stay right when the page width changes; fixed pixel hints made browsers fetch too-small
+  pictures after the page was widened.
 - **Hero film.** `components/HomeHeroVideo.js` plays the film after the page has loaded, unless
   reduced motion or data saver is on. Screens under 1024px get the smaller copy
   (`public/videos/hero-loop-small.*`, about 0.8MB); replace both sizes together,

@@ -172,7 +172,7 @@ export default function HomeHero({
                 alt={t("hero.videoAlt")}
                 preload
                 fetchPriority="high"
-                sizes="(min-width: 1536px) 760px, (min-width: 1024px) 45vw, 100vw"
+                sizes="(min-width: 1024px) 45vw, 100vw"
                 className="object-cover"
               />
               {content.film !== false && <HomeHeroVideo />}
@@ -182,7 +182,7 @@ export default function HomeHero({
                 src={photos.small}
                 fallback={callCentre}
                 alt={t("hero.callCentreAlt")}
-                sizes="(min-width: 1024px) 260px, 46vw"
+                sizes="(min-width: 1024px) 22vw, 46vw"
                 className="object-cover object-[30%_center]"
               />
             </div>

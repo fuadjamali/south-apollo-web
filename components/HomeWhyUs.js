@@ -24,10 +24,10 @@ export default function HomeWhyUs({ t, locale, content = {}, sectionMaxW, style 
       <div className={`mx-auto grid ${sectionMaxW} items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16`}>
         <div className="grid grid-cols-2 gap-4">
           <div className="relative mt-6 aspect-[3/4] overflow-hidden rounded-[18px] lg:mt-12">
-            <SectionPhoto src={photos.first} fallback={handoverImg} alt={photos.first ? "" : t("why.handoverAlt")} sizes="(min-width: 1024px) 280px, 50vw" className="object-cover" />
+            <SectionPhoto src={photos.first} fallback={handoverImg} alt={photos.first ? "" : t("why.handoverAlt")} sizes="(min-width: 1024px) 22vw, 50vw" className="object-cover" />
           </div>
           <div className="relative aspect-[3/4] overflow-hidden rounded-[18px]">
-            <SectionPhoto src={photos.second} fallback={barcodeImg} alt={photos.second ? "" : t("why.barcodeAlt")} sizes="(min-width: 1024px) 280px, 50vw" className="object-cover" />
+            <SectionPhoto src={photos.second} fallback={barcodeImg} alt={photos.second ? "" : t("why.barcodeAlt")} sizes="(min-width: 1024px) 22vw, 50vw" className="object-cover" />
           </div>
         </div>
         <div>

@@ -48,7 +48,7 @@ export default function HomeBranchesSection({ heading, subheading, branches, loc
                       src={branch.image}
                       fallback={photo}
                       alt={branch.image ? name : t("branches.photoAlt", { name })}
-                      sizes="(min-width: 1024px) 560px, (min-width: 768px) 50vw, 100vw"
+                      sizes="(min-width: 768px) 50vw, 100vw"
                       className="object-cover"
                     />
                   </div>

@@ -25,6 +25,9 @@ const nextConfig = {
   // Pictures uploaded in Admin live in Vercel Blob; this lets next/image resize them.
   images: {
     remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com" }],
+    // 90 for the home page's photos (components/SectionPhoto.js), which are frames from the clinic
+    // film and go soft at the default 75; everything else keeps 75.
+    qualities: [75, 90],
   },
   experimental: {
     serverActions: {

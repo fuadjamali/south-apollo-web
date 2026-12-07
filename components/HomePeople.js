@@ -45,12 +45,12 @@ export default function HomePeople({ t, locale, content = {}, sectionMaxW, style
           <div className={`grid gap-3 lg:gap-3.5 ${ROW[faces.length]} ${hall ? WITH_HALL[faces.length] : ""}`}>
             {hall && (
               <figure className="relative col-span-full h-[190px] overflow-hidden rounded-[18px] sm:h-[240px] lg:col-span-1">
-                <SectionPhoto src={photos.hall} fallback={hallImg} alt={photos.hall ? "" : t("people.hallAlt")} sizes="(min-width: 1024px) 480px, 100vw" className="object-cover" />
+                <SectionPhoto src={photos.hall} fallback={hallImg} alt={photos.hall ? "" : t("people.hallAlt")} sizes="(min-width: 1024px) 38vw, 100vw" className="object-cover" />
               </figure>
             )}
             {faces.map(({ slot, alt }) => (
               <figure key={slot} className="relative h-[130px] overflow-hidden rounded-[18px] sm:h-[240px]">
-                <SectionPhoto src={photos[slot]} fallback={PEOPLE_PHOTOS[slot]} alt={photos[slot] ? "" : t(alt)} sizes="(min-width: 1024px) 380px, 33vw" className="object-cover" />
+                <SectionPhoto src={photos[slot]} fallback={PEOPLE_PHOTOS[slot]} alt={photos[slot] ? "" : t(alt)} sizes="(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 50vw" className="object-cover" />
               </figure>
             ))}
           </div>
@@ -63,7 +63,7 @@ export default function HomePeople({ t, locale, content = {}, sectionMaxW, style
         >
           {team && (
             <>
-              <SectionPhoto src={photos.team} fallback={teamImg} alt={photos.team ? "" : t("people.teamAlt")} sizes="(min-width: 1280px) 1150px, 100vw" className="object-cover object-[center_35%]" />
+              <SectionPhoto src={photos.team} fallback={teamImg} alt={photos.team ? "" : t("people.teamAlt")} sizes="100vw" className="object-cover object-[center_35%]" />
               <span className="absolute inset-0 bg-[linear-gradient(180deg,transparent_30%,rgb(10_31_68/0.9))]" aria-hidden="true" />
             </>
           )}
