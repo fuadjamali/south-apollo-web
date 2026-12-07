@@ -231,3 +231,13 @@ CREATE TABLE IF NOT EXISTS gallery_photos (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Attempt counts for sign-in pauses and form limits (lib/rateLimit.js). Keys are SHA-256 hashes,
+-- never an email or an internet address. Also created on first use.
+CREATE TABLE IF NOT EXISTS rate_limits (
+  bucket VARCHAR(40) NOT NULL,
+  key VARCHAR(64) NOT NULL,
+  window_start TIMESTAMPTZ NOT NULL DEFAULT now(),
+  count INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (bucket, key)
+);

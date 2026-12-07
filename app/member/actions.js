@@ -9,11 +9,13 @@ import {
 } from "@/lib/members";
 import { createMemberSession, clearMemberSession } from "@/lib/memberSession";
 import { getT } from "@/lib/i18n/server";
+import { currentIp, signInFailed, signInPaused, signInSucceeded } from "@/lib/rateLimit";
 
 // Only allow same-site relative paths — "/checkout", not "https://evil.com" or a
 // protocol-relative "//evil.com" (both of which "/".startsWith would otherwise pass).
 function safeRedirectTarget(target, fallback) {
-  if (target && target.startsWith("/") && !target.startsWith("//")) {
+  // A backslash is refused too: browsers read "/\evil.com" as "//evil.com".
+  if (target && target.startsWith("/") && !target.startsWith("//") && !target.includes("\\")) {
     return target;
   }
   return fallback;
@@ -67,10 +69,18 @@ export async function loginAction(prevState, formData) {
     return { error: t("member.errorLoginRequired") };
   }
 
+  // Paused after too many wrong passwords (see lib/rateLimit.js), before the password is checked.
+  const ip = await currentIp();
+  if (await signInPaused("member", email, ip)) {
+    return { error: t("member.errorTooManyAttempts") };
+  }
+
   const account = await verifyMemberPassword(email, password);
   if (!account) {
+    await signInFailed("member", email, ip);
     return { error: t("member.errorInvalidLogin") };
   }
+  await signInSucceeded("member", email);
 
   await createMemberSession(account);
   const redirectTo = formData.get("redirectTo")?.toString() || "";

@@ -77,7 +77,7 @@ export default function BookingFlow({ services, member }) {
 
   useEffect(() => {
     if (state?.success && state?.bookingNumber) {
-      router.push(`/booking-confirmation/${state.bookingNumber}`);
+      router.push(`/booking-confirmation/${state.bookingNumber}?k=${encodeURIComponent(state.viewKey)}`);
     }
     // router is stable across renders; only re-run when the booking actually succeeds.
     // eslint-disable-next-line react-hooks/exhaustive-deps

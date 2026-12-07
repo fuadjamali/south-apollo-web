@@ -28,7 +28,11 @@ export default function AdminLoginForm({ businessName, heading, subheading }) {
     setLoading(false);
 
     if (result?.error) {
-      setError("Invalid email or password.");
+      setError(
+        result.error === "TooManyAttempts"
+          ? "Too many wrong attempts. Sign-in is paused for 15 minutes."
+          : "Invalid email or password."
+      );
       return;
     }
 

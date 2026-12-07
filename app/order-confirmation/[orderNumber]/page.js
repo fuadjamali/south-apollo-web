@@ -4,6 +4,7 @@ import { getOrderByNumber } from "@/lib/orders";
 import { formatCurrency } from "@/lib/currency";
 import { getBusinessInfo } from "@/lib/businessInfo";
 import { buildPageMetadata } from "@/lib/seo";
+import { matchesViewKey } from "@/lib/viewKey";
 
 export const dynamic = "force-dynamic";
 
@@ -13,11 +14,12 @@ export async function generateMetadata() {
   return buildPageMetadata({ title: "Order Confirmed", path: "/order-confirmation", noIndex: true });
 }
 
-export default async function OrderConfirmationPage({ params }) {
-  const { orderNumber } = await params;
+export default async function OrderConfirmationPage({ params, searchParams }) {
+  const [{ orderNumber }, { k }] = await Promise.all([params, searchParams]);
   const [order, business] = await Promise.all([getOrderByNumber(orderNumber), getBusinessInfo()]);
 
-  if (!order) {
+  // Opens only with the private key the buyer was sent to (lib/viewKey.js): the numbers count up.
+  if (!order || !matchesViewKey(order.view_key, k)) {
     notFound();
   }
 

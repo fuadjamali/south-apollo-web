@@ -32,12 +32,8 @@ export async function placeOrderAction(prevState, formData) {
     return { error: "Your cart is empty." };
   }
 
-  const items = cartItems.map((item) => ({
-    productId: item.productId,
-    name: item.name,
-    unitPrice: Number(item.unitPrice) || 0,
-    quantity: Number(item.quantity) || 1,
-  }));
+  // Prices are not taken from the browser: lib/orders.js reads them from the product list.
+  const items = cartItems.map((item) => ({ productId: item?.productId, quantity: item?.quantity }));
 
   try {
     const order = await createOrder({
@@ -50,7 +46,7 @@ export async function placeOrderAction(prevState, formData) {
       memberAccountId,
       discountCode,
     });
-    return { success: true, orderNumber: order.orderNumber };
+    return { success: true, orderNumber: order.orderNumber, viewKey: order.viewKey };
   } catch (err) {
     return { error: err.message || "Couldn't place your order. Please try again." };
   }

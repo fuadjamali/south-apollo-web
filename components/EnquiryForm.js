@@ -5,7 +5,7 @@ import { useT } from "@/components/LocaleContext";
 
 export default function EnquiryForm() {
   const t = useT();
-  const [status, setStatus] = useState("idle"); // idle | loading | success | error
+  const [status, setStatus] = useState("idle"); // idle | loading | success | error | tooMany
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -26,6 +26,10 @@ export default function EnquiryForm() {
         body: JSON.stringify(payload),
       });
 
+      if (res.status === 429) {
+        setStatus("tooMany");
+        return;
+      }
       if (!res.ok) throw new Error("Request failed");
 
       setStatus("success");
@@ -59,6 +63,7 @@ export default function EnquiryForm() {
           <input
             type="text"
             name="name"
+            maxLength={255}
             required
             placeholder={t("enquiry.namePlaceholder")}
             className="mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder-muted focus:border-accent focus:outline-none"
@@ -69,6 +74,7 @@ export default function EnquiryForm() {
           <input
             type="tel"
             name="phone"
+            maxLength={50}
             required
             inputMode="tel"
             placeholder="01XXXXXXXXX"
@@ -82,6 +88,7 @@ export default function EnquiryForm() {
         <input
           type="email"
           name="email"
+          maxLength={255}
           placeholder={t("common.optional")}
           className="mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder-muted focus:border-accent focus:outline-none"
         />
@@ -90,6 +97,7 @@ export default function EnquiryForm() {
       <div>
         <label className="block text-sm font-medium text-foreground">{t("enquiry.message")}</label>
         <textarea
+          maxLength={5000}
           name="message"
           rows={4}
           required
@@ -98,9 +106,9 @@ export default function EnquiryForm() {
         />
       </div>
 
-      {status === "error" && (
+      {(status === "error" || status === "tooMany") && (
         <p className="text-sm text-red-600 dark:text-red-400">
-          {t("common.genericError")}
+          {t(status === "tooMany" ? "enquiry.errorTooMany" : "common.genericError")}
         </p>
       )}
 
