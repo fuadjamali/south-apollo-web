@@ -13,9 +13,9 @@ that almost certainly represents more real work than its cluster's estimate show
 number here as a floor, not a precise record — useful for a rough sense of where the time went,
 not for billing to the hour.
 
-## 2026-12-07 (~4h 30m) ⚠️
+## 2026-12-07 (~4h 38m) ⚠️
 
-- **15:45 – 18:35** — New home page on branch `home-redesign`, built from
+- **15:45 – 18:43** — New home page on branch `home-redesign`, built from
   `mockup/home-redesign.html` with the clinic's own photos and a short film cut from its video.
   - **Hero:** a "clinic" top section with doctor search, live numbers and quick links. Admin →
     Hero can switch back to the slides.
@@ -50,6 +50,10 @@ not for billing to the hour.
   - **Picture first:** film and photos on the left, and above the headline on a phone.
   - **No doctor counts:** every counted number of doctors is removed from the public site; the
     typed "100+ Doctors" stat is the only figure. Checked live.
+  - **Wider pages:** the side margins are halved (about 336px to 176px on a 1900px screen), with
+    header, sections and footer lined up. Checked live on the home page only.
+  - **Hero cards:** removed "Doctors visiting today"; "A real person answers" is now "We're here
+    to help". Hotline hours are not stated on the site, so no "all day" or "24/7" claim. Checked live.
   - All 50 tests and the build passed. Not yet tried on a real iPhone or Android phone.
 
   **Still to do in the live Admin:**
@@ -326,8 +330,8 @@ not for billing to the hour.
 | 2026-09-29 | 1h 00m | 33h 24m |
 | 2026-11-30 | 1h 32m | 34h 56m |
 | 2026-12-03 | 0h 30m | 35h 26m |
-| 2026-12-07 | 4h 30m | **39h 56m** |
+| 2026-12-07 | 4h 38m | **40h 04m** |
 
-**Running total: ~39h 56m** across 22 working days (2026-08-11 → 2026-12-07) — a floor, not a
+**Running total: ~40h 04m** across 22 working days (2026-08-11 → 2026-12-07) — a floor, not a
 ceiling, per the caveats above. Not counted: work with no commit. Add a new dated entry per work
 session going forward; keep the newest at the top.
