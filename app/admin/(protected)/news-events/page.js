@@ -20,7 +20,7 @@ export default async function AdminNewsEventsPage() {
             <h1 className="text-xl font-bold text-foreground">News &amp; Events</h1>
             <p className="mt-1 text-sm text-muted">
               Shown at /news-events and on the home page. Changes appear on the live site
-              immediately.
+              immediately. While the list is empty, the website leaves News &amp; Events out.
             </p>
           </div>
           <a

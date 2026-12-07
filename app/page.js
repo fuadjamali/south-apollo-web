@@ -38,6 +38,7 @@ import { getActiveTeamsWithMembers } from "@/lib/teamMembers";
 import { getActivePartners } from "@/lib/partners";
 import { getRecentItems } from "@/lib/newsEvents";
 import { getStats } from "@/lib/stats";
+import { getEmptyLinks } from "@/lib/contentLinks";
 import { getHomeContent } from "@/lib/homeContent";
 import { getSteps } from "@/lib/howItWorks";
 import { getRecentPhotos } from "@/lib/gallery";
@@ -169,7 +170,6 @@ export default async function Home({ searchParams }) {
   // business spanning 1900px) and the text-only fallback inside ImageTextSection.js (About/
   // Vision/History with no image — a paragraph of body text, same reasoning).
   const sectionMaxW = isFillWidth ? "max-w-none" : "max-w-site";
-  const filteredNav = buildSiteNav(navTree, { moduleStates, contactInfo, onHomePage: true });
 
   const params = await searchParams;
   const selectedCategory = params?.category || "";
@@ -234,6 +234,13 @@ export default async function Home({ searchParams }) {
     socialSettings.footer_whatsapp_message || socialSettings.whatsapp_message
   );
 
+  const emptyLinks = await getEmptyLinks();
+  const filteredNav = buildSiteNav(navTree, {
+    moduleStates,
+    contactInfo,
+    onHomePage: true,
+    emptyLinks,
+  });
   // Sidebar Layout's aside content — one of three already-feed-shaped sections, admin's choice
   // (homeLayout.asideContent). Each has its own item shape (dated + typed for News & Events,
   // dated for Blog, rated + quoted for Reviews), so this builds one normalized `asideItems` list
@@ -470,7 +477,7 @@ export default async function Home({ searchParams }) {
           locale={locale}
           content={homeContent.services}
           t={t}
-          galleryEnabled={isEnabled("gallery", moduleStates)}
+          galleryEnabled={isEnabled("gallery", moduleStates) && !emptyLinks.has("/gallery")}
           sectionMaxW={sectionMaxW}
           style={{ order: sectionOrder.services }}
         />
@@ -628,7 +635,7 @@ export default async function Home({ searchParams }) {
 
       {/* COMPONENT: products (optional — toggled from Settings → Feature Config; content
           itself lives in Postgres, editable at /admin/products) */}
-      {productsEnabled && (
+      {productsEnabled && !emptyLinks.has("#products") && (
       <section
         id="products"
         className={`mx-auto ${sectionMaxW} px-6 py-20`}
@@ -876,7 +883,8 @@ export default async function Home({ searchParams }) {
       {/* COMPONENT: testimonials (optional — customer-submitted, admin-moderated; shown
           alongside third-party ratings when Reviews is enabled) */}
       {!(isSidebarLayout && homeLayout.asideContent?.includes("reviews")) &&
-        isEnabled("reviews", moduleStates) && (
+        isEnabled("reviews", moduleStates) &&
+        testimonials.length > 0 && (
         <section
           className={`mx-auto ${sectionMaxW} px-6 pb-20`}
           style={{ order: sectionOrder.reviews }}

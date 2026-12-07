@@ -1,3 +1,4 @@
+import { getEmptyLinks } from "@/lib/contentLinks";
 import Link from "next/link";
 import { IconPhone, IconBrandWhatsapp, IconMapPin, IconMail, IconArrowRight } from "@tabler/icons-react";
 import Logo from "@/components/Logo";
@@ -24,19 +25,20 @@ const tel = (number) => `tel:${number.replace(/[^\d+]/g, "")}`;
 // A blue "need a doctor or a test?" band (the admin's Footer heading and subheading, with call,
 // WhatsApp and Find a Doctor buttons), then four columns: the clinic and its social links,
 // patient links, clinic links and contact details (Admin → Contact Us); links only appear for
-// sections that are switched on. Then the copyright and the published legal pages.
+// sections that are switched on and have something in them. Then the copyright and the published legal pages.
 //
 // onHomePage: the home footer is the #contact jump target ("Get in touch") and takes order 999
 // in home's flex column; its section links scroll the page instead of reloading it.
 export default async function SiteFooter({ onHomePage = false, noFloating = false }) {
   const { locale, t } = await getT();
-  const [moduleStates, headings, socialSettings, business, legalPages, contactInfo] = await Promise.all([
+  const [moduleStates, headings, socialSettings, business, legalPages, contactInfo, emptyLinks] = await Promise.all([
     getModuleStates(),
     getSectionHeadings(locale),
     getSocialSettings(),
     getBusinessInfo(),
     getAllLegalPages(),
     getContactInfo(locale),
+    getEmptyLinks(),
   ]);
   // Back-to-top isn't part of the Footer toggle — it stays even with the footer switched off.
   // Where a list has buttons down its right edge (Find a Doctor), floating ones would cover them.
@@ -70,7 +72,7 @@ export default async function SiteFooter({ onHomePage = false, noFloating = fals
     on("blog") && { href: "/blog", label: t("footer.blog") },
     on("newsEvents") && { href: "/news-events", label: t("footer.news") },
     on("team") && { href: "/team", label: t("footer.team") },
-  ].filter(Boolean);
+  ].filter((link) => link && !emptyLinks.has(link.href));
 
   const linkColumn = (title, links) =>
     links.length > 0 && (

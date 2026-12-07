@@ -1,3 +1,4 @@
+import Link from "next/link";
 import PersonSelect from "@/components/PersonSelect";
 
 const fieldClass =
@@ -46,6 +47,15 @@ export default function TeamMemberForm({ action, member, teams, people, returnTe
             </option>
           ))}
         </select>
+        {teams.length === 0 && (
+          <p className="mt-1 text-xs text-muted">
+            No teams yet. Add one at{" "}
+            <Link href="/admin/team/new" className="underline">
+              /admin/team/new
+            </Link>{" "}
+            first.
+          </p>
+        )}
       </div>
 
       <div>

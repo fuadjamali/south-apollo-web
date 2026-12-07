@@ -444,6 +444,9 @@ Feature Config.
   and Bangla footer tagline (Admin → Business Info).
 - **Photos.** Photos are static imports from `public/images/home/*.webp`, so `next/image` gives
   them blur placeholders and correct sizes.
+- **No starting content.** Admin lists (news, blog, gallery, stats, team, products and the rest)
+  are never pre-filled. An empty list hides its home section, and `lib/contentLinks.js` hides its
+  menu and footer links.
 - **Page width.** Public pages use `max-w-site` (`app/globals.css`), whose side margins are half of
   a fixed 72rem or 80rem page. Use it for any new full-width block so the edges line up.
 - **Doctor counts.** The public site deliberately shows no counted number of doctors (hero, quick
