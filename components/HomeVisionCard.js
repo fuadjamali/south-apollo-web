@@ -1,6 +1,6 @@
-import Image from "next/image";
 import { IconChevronDown } from "@tabler/icons-react";
 import { Eyebrow } from "@/components/HomeSectionHead";
+import SectionPhoto from "@/components/SectionPhoto";
 import riverImg from "@/public/images/home/aerial-barishal-river.webp";
 
 function blocks(body) {
@@ -12,8 +12,8 @@ function blocks(body) {
 
 // Home "Vision & Mission" as one navy card: the heading, the first paragraph, and the rest of the
 // admin's text (Admin → Vision & Mission) folded away behind "Read our full vision", so the home
-// page shows the idea in a few lines instead of the whole document. The photo is Barishal and
-// the river from the clinic film.
+// page shows the idea in a few lines instead of the whole document. The photo is the one uploaded
+// there, or Barishal and the river from the clinic film.
 export default function HomeVisionCard({ id, data, eyebrow, t, sectionMaxW, style }) {
   const [first, ...rest] = blocks(data.body);
   return (
@@ -45,7 +45,7 @@ export default function HomeVisionCard({ id, data, eyebrow, t, sectionMaxW, styl
             )}
           </div>
           <div className="relative min-h-[240px] lg:min-h-full">
-            <Image src={riverImg} alt={t("vision.photoAlt")} fill placeholder="blur" sizes="(min-width: 1024px) 540px, 100vw" className="object-cover" />
+            <SectionPhoto src={data.image} fallback={riverImg} alt={data.image ? data.heading || "" : t("vision.photoAlt")} sizes="(min-width: 1024px) 540px, 100vw" className="object-cover" />
           </div>
         </div>
       </div>

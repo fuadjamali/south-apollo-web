@@ -1,13 +1,16 @@
 import { NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 import { getModuleStates, isAdminPathEnabled, isPublicPathEnabled } from "@/lib/plan";
+import siteConfig from "@/config/site";
 
 const PUBLIC_ROUTES = [
   "/",
   "/admin/login",
   "/robots.txt",
   "/sitemap.xml",
-  "/compare-plans",
+  // The website template's own price comparison: only where config/site.js has `plans` (not on a
+  // clinic site).
+  ...(siteConfig.plans ? ["/compare-plans"] : []),
   "/privacy-policy",
   "/terms-of-service",
   // Next's dynamic OG image convention (app/opengraph-image.js) — served at this exact path

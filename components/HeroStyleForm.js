@@ -7,12 +7,12 @@ const OPTIONS = [
   {
     value: "clinic",
     label: "Clinic hero (recommended)",
-    hint: "Headline, doctor search, a short film of the clinic on computers (a still photo on phones) and quick links. Fast to load. The slides below are not shown.",
+    hint: "Headline, doctor search, a short film of the clinic on computers (a still photo on phones) and quick links. Fast to load.",
   },
   {
     value: "slides",
     label: "Slides",
-    hint: "The slides below, one after another.",
+    hint: "Your own banner slides, one after another. Save to manage them.",
   },
 ];
 

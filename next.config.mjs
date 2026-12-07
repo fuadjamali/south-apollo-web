@@ -22,6 +22,10 @@ const SECURITY_HEADERS = [
 const nextConfig = {
   // Do not name the framework in every answer.
   poweredByHeader: false,
+  // Pictures uploaded in Admin live in Vercel Blob; this lets next/image resize them.
+  images: {
+    remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com" }],
+  },
   experimental: {
     serverActions: {
       // Matches lib/blob.js's MAX_UPLOAD_BYTES and Vercel's own hard ceiling for

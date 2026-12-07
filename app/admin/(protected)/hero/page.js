@@ -10,6 +10,8 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminHeroPage() {
   const [slides, heroSettings] = await Promise.all([getHeroSlides(), getHeroSettings()]);
+  // The slide controls only affect the "Slides" design, so they are hidden for the clinic hero.
+  const usesSlides = heroSettings.style === "slides";
 
   return (
     <div className="w-full max-w-4xl px-6">
@@ -18,28 +20,32 @@ export default async function AdminHeroPage() {
           <div>
             <h1 className="text-xl font-bold text-foreground">Hero</h1>
             <p className="mt-1 text-sm text-muted">
-              The banner shown at the very top of the home page. One slide behaves exactly like a
-              single hero always has; two or more play as a sliding carousel automatically. Drag
-              the handle (or use the arrows) to reorder — changes save immediately.
+              The top section of the home page.
+              {usesSlides &&
+                " One slide behaves like a single banner; two or more play as a carousel. Drag the handle (or use the arrows) to reorder — changes save immediately."}
             </p>
           </div>
-          <a
-            href="/admin/hero/new"
-            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
-          >
-            Add slide
-          </a>
+          {usesSlides && (
+            <a
+              href="/admin/hero/new"
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
+            >
+              Add slide
+            </a>
+          )}
         </div>
 
         <div className="mt-6">
           <HeroStyleForm style={heroSettings.style} />
         </div>
 
-        <div className="mt-6">
-          <HeroHeightForm settings={heroSettings} />
-        </div>
+        {usesSlides && (
+          <div className="mt-6">
+            <HeroHeightForm settings={heroSettings} />
+          </div>
+        )}
 
-        {slides.length === 0 ? (
+        {!usesSlides ? null : slides.length === 0 ? (
           <p className="mt-6 text-sm text-muted">No slides yet — add one to show the hero banner.</p>
         ) : (
           <div className="mt-6">
