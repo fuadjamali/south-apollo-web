@@ -2,27 +2,40 @@
 
 import { useSyncExternalStore } from "react";
 
-// The clinic film loop over the hero photo — computers only. Phones, visitors who ask for less
-// motion and data-saver browsers keep the still photo underneath and never download the video
-// (it's only put on the page once the screen is known to be wide enough).
+// The clinic film loop over the hero photo, muted. Phones get a smaller copy. It is put on the
+// page only after everything else has loaded, so it doesn't slow the first view; until then, and
+// for visitors who ask for less motion or use data saver, the still photo underneath shows.
 const WIDE = "(min-width: 1024px)";
 const STILL = "(prefers-reduced-motion: reduce)";
 
 function subscribe(onChange) {
   const queries = [window.matchMedia(WIDE), window.matchMedia(STILL)];
   queries.forEach((q) => q.addEventListener("change", onChange));
-  return () => queries.forEach((q) => q.removeEventListener("change", onChange));
+  window.addEventListener("load", onChange);
+  return () => {
+    queries.forEach((q) => q.removeEventListener("change", onChange));
+    window.removeEventListener("load", onChange);
+  };
 }
 
-function shouldPlay() {
-  return window.matchMedia(WIDE).matches && !window.matchMedia(STILL).matches && !navigator.connection?.saveData;
+// Which copy to play: "wide", "small", or "" for none.
+function filmSize() {
+  if (document.readyState !== "complete") return "";
+  if (window.matchMedia(STILL).matches || navigator.connection?.saveData) return "";
+  return window.matchMedia(WIDE).matches ? "wide" : "small";
 }
 
-export default function HomeHeroVideo({ webm, mp4 }) {
-  const play = useSyncExternalStore(subscribe, shouldPlay, () => false);
-  if (!play) return null;
+const FILES = {
+  wide: { webm: "/videos/hero-loop.webm", mp4: "/videos/hero-loop.mp4" },
+  small: { webm: "/videos/hero-loop-small.webm", mp4: "/videos/hero-loop-small.mp4" },
+};
+
+export default function HomeHeroVideo() {
+  const size = useSyncExternalStore(subscribe, filmSize, () => "");
+  if (!size) return null;
   return (
     <video
+      key={size}
       className="absolute inset-0 h-full w-full object-cover"
       autoPlay
       muted
@@ -30,8 +43,8 @@ export default function HomeHeroVideo({ webm, mp4 }) {
       playsInline
       aria-hidden="true"
     >
-      <source src={webm} type="video/webm" />
-      <source src={mp4} type="video/mp4" />
+      <source src={FILES[size].webm} type="video/webm" />
+      <source src={FILES[size].mp4} type="video/mp4" />
     </video>
   );
 }

@@ -444,9 +444,9 @@ Feature Config.
   and Bangla footer tagline (Admin → Business Info).
 - **Photos.** Photos are static imports from `public/images/home/*.webp`, so `next/image` gives
   them blur placeholders and correct sizes.
-- **Hero film.** `components/HomeHeroVideo.js` plays the film only on screens 1024px and wider,
-  and only when reduced motion and data saver are off. Phones get the still picture, which keeps
-  the phone page fast.
+- **Hero film.** `components/HomeHeroVideo.js` plays the film after the page has loaded, unless
+  reduced motion or data saver is on. Screens under 1024px get the smaller copy
+  (`public/videos/hero-loop-small.*`, about 0.8MB); replace both sizes together.
 - **Proxy matcher.** `proxy.js`'s matcher skips image and video file extensions (including
   `mp4`/`webm`). A new kind of static file in `public/` must be added there, or it gets a 401
   "Site Unavailable".

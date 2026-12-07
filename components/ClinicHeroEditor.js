@@ -14,7 +14,7 @@ export default function ClinicHeroEditor({ data }) {
       <SectionTextCard section="hero" data={data} />
       <AdminCard
         title="Photos"
-        hint="On computers the clinic film plays over the main picture. Switch the film off below to show your own picture there."
+        hint="The clinic film plays over the main picture. Switch the film off below to show your own picture there."
       >
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           {Object.entries(PHOTO_SLOTS.hero).map(([slot, label]) => (
@@ -26,7 +26,7 @@ export default function ClinicHeroEditor({ data }) {
         <AdminSaveForm action={saveHeroOptionsAction} className="mt-3">
           <label className="flex items-center gap-2 text-sm font-medium text-foreground">
             <input key={String(film)} type="checkbox" name="film" defaultChecked={film} className={checkbox} />
-            Play the clinic film on computers
+            Play the clinic film
           </label>
           <fieldset className="mt-4">
             <legend className="text-sm font-medium text-foreground">Quick link boxes under the hero</legend>

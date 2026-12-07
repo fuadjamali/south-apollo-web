@@ -27,9 +27,9 @@ function pick(row, field, locale) {
 }
 
 // The home page's top section (Admin → Hero → "Clinic hero"): headline, doctor search, live
-// numbers, the clinic film (computers) or its still (phones), and a bar of quick links that
+// numbers, the clinic film over its still picture, and a bar of quick links that
 // overlaps the bottom edge. Replaces the slide carousel; one photo instead of six keeps the
-// phone page fast. Every number comes from the live data, so nothing here goes stale. `content`
+// page fast. Every number comes from the live data, so nothing here goes stale. `content`
 // is what the admin changed (lib/homeContentShape.js): words, photos, film and quick links.
 export default function HomeHero({
   t,
@@ -184,7 +184,7 @@ export default function HomeHero({
                 sizes="(min-width: 1280px) 560px, (min-width: 1024px) 45vw, 100vw"
                 className="object-cover"
               />
-              {content.film !== false && <HomeHeroVideo webm="/videos/hero-loop.webm" mp4="/videos/hero-loop.mp4" />}
+              {content.film !== false && <HomeHeroVideo />}
             </div>
             <div className="absolute bottom-0 left-0 aspect-[4/3] w-[46%] overflow-hidden rounded-[20px] border-[6px] border-surface shadow-[0_10px_30px_rgb(10_31_68/0.12)]">
               <SectionPhoto

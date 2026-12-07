@@ -7,7 +7,7 @@ const OPTIONS = [
   {
     value: "clinic",
     label: "Clinic hero (recommended)",
-    hint: "Headline, doctor search, a short film of the clinic on computers (a still photo on phones) and quick links. Fast to load.",
+    hint: "Headline, doctor search, a short film of the clinic and quick links. Fast to load.",
   },
   {
     value: "slides",
