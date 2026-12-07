@@ -13,9 +13,9 @@ that almost certainly represents more real work than its cluster's estimate show
 number here as a floor, not a precise record — useful for a rough sense of where the time went,
 not for billing to the hour.
 
-## 2026-12-07 (~4h 38m) ⚠️
+## 2026-12-07 (~5h 06m) ⚠️
 
-- **15:45 – 18:43** — New home page on branch `home-redesign`, built from
+- **15:45 – 19:11** — New home page on branch `home-redesign`, built from
   `mockup/home-redesign.html` with the clinic's own photos and a short film cut from its video.
   - **Hero:** a "clinic" top section with doctor search, live numbers and quick links. Admin →
     Hero can switch back to the slides.
@@ -54,10 +54,20 @@ not for billing to the hour.
     header, sections and footer lined up. Checked live on the home page only.
   - **Hero cards:** removed "Doctors visiting today"; "A real person answers" is now "We're here
     to help". Hotline hours are not stated on the site, so no "all day" or "24/7" claim. Checked live.
+  - **No placeholder content:** emptying News & Events brought two placeholders back. No admin
+    list is pre-filled now, and an empty one hides its section and links. Tried against an empty
+    database.
+  - **Find a Doctor:** the nav bar stays fixed (the search row now scrolls), five doctors per row
+    on wide screens, and the filter pills wrap on phones. Checked live.
+  - **Shared links:** the preview picture is now the clinic logo instead of a lettered tile.
+  - **New domain:** `www.southapollo.com` serves the site. JafzBiz was not allowing it for
+    booking; it does now (permission checked, no booking sent).
   - All 50 tests and the build passed. Not yet tried on a real iPhone or Android phone.
 
   **Still to do in the live Admin:**
-  - Settings → Home Page Layout: switch to Default (the sidebar still squeezes the new page).
+  - Delete the two News & Events placeholders (`NEWS_1_TITLE`, `EVENT_1_TITLE`).
+  - In Vercel (not Admin): set `NEXTAUTH_URL` to `https://www.southapollo.com` and redeploy, so
+    shared links and Google use the new address.
   - Paste the Maps link into the Sadar Road branch.
   - Type the Bangla stat labels and tagline in Admin.
   - The Vision card shows the meeting photo uploaded there, in place of the river view; remove
@@ -330,8 +340,8 @@ not for billing to the hour.
 | 2026-09-29 | 1h 00m | 33h 24m |
 | 2026-11-30 | 1h 32m | 34h 56m |
 | 2026-12-03 | 0h 30m | 35h 26m |
-| 2026-12-07 | 4h 38m | **40h 04m** |
+| 2026-12-07 | 5h 06m | **40h 32m** |
 
-**Running total: ~40h 04m** across 22 working days (2026-08-11 → 2026-12-07) — a floor, not a
+**Running total: ~40h 32m** across 22 working days (2026-08-11 → 2026-12-07) — a floor, not a
 ceiling, per the caveats above. Not counted: work with no commit. Add a new dated entry per work
 session going forward; keep the newest at the top.
