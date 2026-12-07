@@ -165,7 +165,7 @@ export default function HomeHero({
 
             <dl className="mt-9 grid grid-cols-4 gap-3 sm:flex sm:gap-9">
               {trust.map((item) => (
-                <div key={item.label} className="flex flex-col-reverse text-[13px] text-muted">
+                <div key={item.label} className="flex flex-col-reverse justify-end text-[13px] text-muted">
                   <dt>{item.label}</dt>
                   <dd className="text-[22px] font-extrabold text-foreground sm:text-[26px]">{item.value}</dd>
                 </div>
