@@ -181,10 +181,25 @@ export default async function SiteFooter({ onHomePage = false, noFloating = fals
             </div>
           </div>
 
-          <div className="flex flex-wrap justify-between gap-x-4 gap-y-2 border-t border-white/10 py-5 text-[13px]">
-            <span>
-              {t("footer.copyright", { year: new Date().getFullYear(), name: business.name })}
-              <span className="mt-1 block">{t("footer.poweredBy")}</span>
+          <div className="flex flex-col items-center gap-2 border-t border-white/10 pt-5 pb-40 text-center text-[13px] sm:pb-24 lg:pb-5">
+            {/* One line with a wide gap around the bar; on a phone the two parts stack and the bar goes. */}
+            <span className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-8">
+              <span>{t("footer.copyright", { year: new Date().getFullYear(), name: business.name })}</span>
+              <span className="hidden text-white/30 sm:inline" aria-hidden="true">
+                |
+              </span>
+              <span>
+                {t("footer.poweredBy")}{" "}
+                {/* The site builder's WhatsApp, not the clinic's. */}
+                <a
+                  href="https://wa.me/8801717541499"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold underline underline-offset-2 hover:text-white"
+                >
+                  Bengal Intellect
+                </a>
+              </span>
             </span>
             {/* Only pages an admin has actually published at /admin/legal get linked. */}
             {publishedLegalPages.length > 0 && (
