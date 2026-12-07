@@ -13,7 +13,30 @@ that almost certainly represents more real work than its cluster's estimate show
 number here as a floor, not a precise record — useful for a rough sense of where the time went,
 not for billing to the hour.
 
-## 2026-12-07 (~1h 10m) ⚠️
+## 2026-12-07 (~3h 16m) ⚠️
+
+- **15:45 – 17:21** — New home page on branch `home-redesign`, built from
+  `mockup/home-redesign.html` with the clinic's own photos and a short film cut from its video.
+  - **Hero:** a "clinic" top section with doctor search, live numbers and quick links. Admin →
+    Hero can switch back to the slides.
+  - **New sections:** services, "why us" and "our people", each switchable in Feature Config.
+  - **Doctors, packages, branches, vision, header and footer:** redesigned; a navy top bar shows
+    the hotline.
+  - **Find a Doctor:** portrait cards on computers, more doctors load on scroll.
+  - **"Find us" map:** shows the clinic's exact Google listing. A Maps share link pasted in
+    Admin → Branches is followed to the full place address when saved.
+  - **Logo:** drawn as a vector with real text, so "Since 2002" and the tagline are sharp. It
+    shows at full width on the smaller pages that used to squeeze it into a square.
+  - **Checks:** desktop, phone, dark mode and Bangla. Lighthouse on phone went from 72 (live)
+    to 81; desktop 100.
+
+  **Not pushed or released.** Before release:
+  - In live Admin → Settings, switch Home Page Layout to Default.
+  - After release, paste the Maps link into the Sadar Road branch.
+  - Check the "100+ Doctors" stat. Stat labels have no Bangla yet.
+  - Confirm patients in the photos agreed to appear on the website.
+
+  Most of the redesign was built before its one large commit, so the time here understates it.
 
 - **14:35 – 14:44** — Instant booking: where JafzBiz allows it, a visitor books and gets a serial
   at once; otherwise the same form sends a request. The button says which it will be, with an
@@ -279,8 +302,8 @@ not for billing to the hour.
 | 2026-09-29 | 1h 00m | 33h 24m |
 | 2026-11-30 | 1h 32m | 34h 56m |
 | 2026-12-03 | 0h 30m | 35h 26m |
-| 2026-12-07 | 1h 10m | **36h 36m** |
+| 2026-12-07 | 3h 16m | **38h 42m** |
 
-**Running total: ~36h 36m** across 22 working days (2026-08-11 → 2026-12-07) — a floor, not a
+**Running total: ~38h 42m** across 22 working days (2026-08-11 → 2026-12-07) — a floor, not a
 ceiling, per the caveats above. Not counted: work with no commit. Add a new dated entry per work
 session going forward; keep the newest at the top.

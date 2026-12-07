@@ -467,8 +467,10 @@ export default function ImageTextSection({
     return (
       <section id={id} className={band} style={sectionStyle}>
         <div className={`mx-auto ${maxW} px-6 py-20`}>
-          <div className="grid items-center gap-12 md:grid-cols-2 lg:gap-16">
-            <div className={`relative ${imageRight ? "md:order-2" : ""}`}>
+          {/* Photo starts level with the heading and stays in view while long text scrolls past,
+              instead of floating in the middle of an empty column. */}
+          <div className="grid items-start gap-12 md:grid-cols-2 lg:gap-16">
+            <div className={`relative md:sticky md:top-28 ${imageRight ? "md:order-2" : ""}`}>
               {/* Offset tinted frame behind the photo — a soft clinical accent, not a border. */}
               <div
                 className={`absolute -bottom-4 h-full w-full rounded-3xl bg-primary/10 ${imageRight ? "-left-4" : "-right-4"}`}

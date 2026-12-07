@@ -373,6 +373,8 @@ Three singleton sections — `lib/aboutInfo.js`, `lib/visionMissionInfo.js`, `li
 abstraction — if a fourth section needs this exact shape, reuse both rather than forking.
 
 - **`left`/`right`** — a normal `md:grid-cols-2` grid, image always first/on top below `md:`.
+  From `md:` the photo is top-aligned and `sticky` (`md:top-28`), so a long body scrolls past it
+  instead of leaving the photo floating halfway down an empty column.
   No collision risk to design around here regardless of body length, since it's plain in-flow
   layout, not a background image with text on top of it.
 - **`behind`** — full-bleed background image with the heading/body overlaid on top, same
@@ -413,6 +415,44 @@ confirmed live twice (the hero mobile crop, then About Us in behind-mode during 
 settling on `object-contain object-bottom` below `sm:` as the standing default for every
 full-bleed section in this codebase. Don't reach for `object-cover` on mobile for a new one
 without re-deriving why the existing sections don't use it there.
+
+## Home page (clinic design)
+
+The home page follows `mockup/home-redesign.html`. Everything is still admin-driven: section
+order is Admin → Home Layout, headings come from Section Text, and each section is a module in
+Feature Config.
+
+- **Top section.** `hero_settings.style` is `clinic` (default) or `slides`, set in Admin → Hero
+  (`components/HeroStyleForm.js`).
+  - `clinic` renders `components/HomeHero.js`: the headline, doctor search, and numbers taken from
+    live data, so nothing goes stale.
+  - `slides` renders the old `HeroCarousel`.
+- **Sections and modules.** `services`, `whyUs` and `people` are Core modules
+  (`lib/plan.js`, `lib/moduleSettings.js`, `lib/homeLayout.js`). Their text lives in the
+  dictionaries (`services.*`, `why.*`, `people.*`), not in the database.
+- **Photos.** Photos are static imports from `public/images/home/*.webp`, so `next/image` gives
+  them blur placeholders and correct sizes.
+- **Hero film.** `components/HomeHeroVideo.js` plays the film only on screens 1024px and wider,
+  and only when reduced motion and data saver are off. Phones get the still picture, which keeps
+  the phone page fast.
+- **Proxy matcher.** `proxy.js`'s matcher skips image and video file extensions (including
+  `mp4`/`webm`). A new kind of static file in `public/` must be added there, or it gets a 401
+  "Site Unavailable".
+- **Home layout setting.** Use the `default` layout. The `sidebar` layout squeezes the full-width
+  sections.
+- **Map.** `lib/mapLink.js` turns a Google Maps link into an embed (tests in
+  `scripts/map-link.test.mjs`).
+  - When a branch is saved, a short `maps.app.goo.gl` link is followed to its full
+    `/maps/place/` address.
+  - The place id in that address (`!1s0x…:0x…`) becomes `cid=<decimal>`. That embed shows the
+    real listing card, where coordinates alone show only a pin.
+  - Plain text still works as a search.
+- **Logo.** `components/Logo.js` draws `components/BrandLogo.js` (a vector with traced shapes and
+  real `<text>`) whenever Admin → Logo still points at the bundled
+  `/images/branding/south-apollo-logo.png` / `-white.png`. Any other uploaded logo is shown as a
+  plain `<img>`.
+  - Size the logo by height with `w-auto` (for example `h-10 w-auto`). A square box such as
+    `h-7 w-7` shrinks a wide logo to a few pixels.
 
 ## Where things live
 

@@ -30,7 +30,7 @@ export default async function MemberResetPasswordPage({ searchParams }) {
 
       <main className="flex min-h-screen items-center justify-center px-6">
         <div className="w-full max-w-sm rounded-xl border border-border bg-surface p-8 shadow-sm">
-          <Logo className="mx-auto h-10 w-10 text-foreground" />
+          <Logo className="mx-auto h-14 w-auto text-foreground" />
           <h1 className="mt-3 text-center text-xl font-bold text-foreground">{t("member.resetTitle")}</h1>
           <p className="mt-1 text-center text-sm text-muted">{t("member.resetIntro")}</p>
 

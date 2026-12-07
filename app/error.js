@@ -14,7 +14,7 @@ export default function GlobalError({ reset }) {
 
       <main className="flex min-h-screen items-center justify-center px-6">
         <div className="w-full max-w-sm rounded-xl border border-border bg-surface p-8 text-center shadow-sm">
-          <Logo className="mx-auto h-10 w-10 text-muted" />
+          <Logo className="mx-auto h-14 w-auto text-muted" />
 
           <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-muted">
             {t("error.label")}

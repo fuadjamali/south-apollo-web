@@ -242,7 +242,7 @@ export default function HomeHero({
                   <IconPhone size={24} aria-hidden="true" />
                 </span>
                 <b className="block text-base">{hotline}</b>
-                <span className="text-[13px] text-white">{t("quick.callText")}</span>
+                <span className="text-[13px]">{t("quick.callText")}</span>
               </a>
             )}
           </div>
