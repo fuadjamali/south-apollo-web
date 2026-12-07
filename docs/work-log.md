@@ -13,9 +13,9 @@ that almost certainly represents more real work than its cluster's estimate show
 number here as a floor, not a precise record — useful for a rough sense of where the time went,
 not for billing to the hour.
 
-## 2026-12-07 (~3h 16m) ⚠️
+## 2026-12-07 (~3h 32m) ⚠️
 
-- **15:45 – 17:21** — New home page on branch `home-redesign`, built from
+- **15:45 – 17:37** — New home page on branch `home-redesign`, built from
   `mockup/home-redesign.html` with the clinic's own photos and a short film cut from its video.
   - **Hero:** a "clinic" top section with doctor search, live numbers and quick links. Admin →
     Hero can switch back to the slides.
@@ -29,11 +29,20 @@ not for billing to the hour.
     shows at full width on the smaller pages that used to squeeze it into a square.
   - **Checks:** desktop, phone, dark mode and Bangla. Lighthouse on phone went from 72 (live)
     to 81; desktop 100.
+  - **Admin catch-up:** checked every public section against Admin and added what was missing.
+    - The clinic hero is now editable, with new Diagnostics, Why Us and Patients & Team screens.
+      A patient photo can be hidden without a developer.
+    - Branch photos, and Bangla for the stats and footer tagline.
+    - Fixed the Vision picture upload, which the redesign had stopped showing.
+    - Slide controls show only for the slides design, and `/compare-plans` is closed.
+    - The build passed and all 50 tests; the new screens were tried on the local site.
 
-  **Not pushed or released.** Before release:
+  **Not released.** Before release:
   - In live Admin → Settings, switch Home Page Layout to Default.
   - After release, paste the Maps link into the Sadar Road branch.
-  - Check the "100+ Doctors" stat. Stat labels have no Bangla yet.
+  - Check the "100+ Doctors" stat, and type the Bangla stat labels and tagline in Admin.
+  - The Vision card will show the meeting photo already uploaded there, in place of the river
+    view; remove that picture in Admin if the river view should stay.
   - Confirm patients in the photos agreed to appear on the website.
 
   Most of the redesign was built before its one large commit, so the time here understates it.
@@ -302,8 +311,8 @@ not for billing to the hour.
 | 2026-09-29 | 1h 00m | 33h 24m |
 | 2026-11-30 | 1h 32m | 34h 56m |
 | 2026-12-03 | 0h 30m | 35h 26m |
-| 2026-12-07 | 3h 16m | **38h 42m** |
+| 2026-12-07 | 3h 32m | **38h 58m** |
 
-**Running total: ~38h 42m** across 22 working days (2026-08-11 → 2026-12-07) — a floor, not a
+**Running total: ~38h 58m** across 22 working days (2026-08-11 → 2026-12-07) — a floor, not a
 ceiling, per the caveats above. Not counted: work with no commit. Add a new dated entry per work
 session going forward; keep the newest at the top.
