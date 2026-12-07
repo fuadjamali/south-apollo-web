@@ -1,6 +1,14 @@
 "use client";
 
 import { useLogoUrls } from "@/components/LogoContext";
+import BrandLogo from "@/components/BrandLogo";
+
+// The logo files that ship with the site. When Admin → Logo still points at these, the vector
+// version (BrandLogo) is drawn instead, so the small lines of text stay sharp. An uploaded logo
+// is shown as uploaded.
+const BUNDLED_LIGHT = /\/images\/branding\/south-apollo-logo\.png$/;
+const BUNDLED_DARK = /\/images\/branding\/south-apollo-logo-white\.png$/;
+const isBundled = (url, re) => typeof url === "string" && re.test(url.split("?")[0]);
 
 function DefaultMark({ className }) {
   return (
@@ -25,8 +33,12 @@ function DefaultMark({ className }) {
 // of site theme — bg-gray-900/black either way), falling back to the light logo if none is set.
 export default function Logo({ className = "h-7 w-7", variant = "auto", alt = "" }) {
   const { light: logoUrl, dark: logoDarkUrl } = useLogoUrls();
+  const lightIsBundled = isBundled(logoUrl, BUNDLED_LIGHT);
+  const darkIsBundled = isBundled(logoDarkUrl, BUNDLED_DARK);
+  const vector = (tone) => <BrandLogo className={className} tone={tone} alt={alt || undefined} />;
 
   if (variant === "dark") {
+    if (darkIsBundled || (!logoDarkUrl && lightIsBundled)) return vector("dark");
     const src = logoDarkUrl || logoUrl;
     return src ? (
       // eslint-disable-next-line @next/next/no-img-element
@@ -37,6 +49,7 @@ export default function Logo({ className = "h-7 w-7", variant = "auto", alt = ""
   }
 
   if (variant === "theme" && logoDarkUrl) {
+    if (lightIsBundled && darkIsBundled) return vector("theme");
     return (
       <>
         {logoUrl ? (
@@ -54,6 +67,8 @@ export default function Logo({ className = "h-7 w-7", variant = "auto", alt = ""
       </>
     );
   }
+
+  if (lightIsBundled) return vector("light");
 
   if (logoUrl) {
     // eslint-disable-next-line @next/next/no-img-element
