@@ -58,17 +58,18 @@ export default function BranchForm({ action, branch, submitLabel }) {
       </div>
 
       <div>
-        <label className={labelClass}>Map search (optional)</label>
+        <label className={labelClass}>Map: Google Maps link or search (optional)</label>
         <input
           type="text"
           name="map_query"
           defaultValue={branch?.map_query || ""}
-          placeholder="South Apollo Diagnostic Complex, Sadar Road, Barishal"
+          placeholder="https://maps.app.goo.gl/… or South Apollo Diagnostic Complex, Sadar Road, Barishal"
           className={fieldClass}
         />
         <p className="mt-1 text-xs text-muted">
-          What &ldquo;Get directions&rdquo; searches on Google Maps. Blank uses the English address; the clinic&rsquo;s
-          own Google Maps name usually lands on the exact spot.
+          Best: in Google Maps, open the clinic&rsquo;s listing, press Share, copy the link and paste it here. The
+          home page map and &ldquo;Get directions&rdquo; then show that exact listing (the main branch&rsquo;s is the
+          home page map). A search also works; blank uses the English address.
         </p>
       </div>
 

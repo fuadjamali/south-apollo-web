@@ -61,6 +61,7 @@ import HomeWhyUs from "@/components/HomeWhyUs";
 import HomePeople from "@/components/HomePeople";
 import HomeVisionCard from "@/components/HomeVisionCard";
 import { getActiveBranches } from "@/lib/branches";
+import { mapEmbedSrc, mapOpenHref } from "@/lib/mapLink";
 
 // ISR: cached for up to an hour, but /admin/products' Server Actions call revalidatePath("/")
 // on every create/update/delete, so admin edits actually show up immediately — this window is
@@ -221,6 +222,10 @@ export default async function Home({ searchParams }) {
   const departmentCount = doctorSpecialties.filter((s) => s.doctor_count > 0).length;
   // Admin → Hero → "Home page top section": the built-in clinic hero (default) or the slides.
   const heroStyle = heroSettings?.style === "slides" ? "slides" : "clinic";
+  // Find Us map: the main branch's Google Maps link or search (Admin → Branches → Map), which
+  // shows the clinic's exact listing; else the Contact Us address.
+  const mapQuery =
+    branchItems.find((b) => b.is_main)?.map_query || contactInfo.address_en || contactInfo.address;
 
   const footerWhatsappHref = getWhatsappHref(
     socialSettings,
@@ -1167,25 +1172,36 @@ export default async function Home({ searchParams }) {
         />
       )}
 
-      {/* COMPONENT: map (optional — live-queries Google Maps with contactInfo.address, the
-          same admin-editable value shown in the Contact Us section below, rather than a
-          second independent address that could drift out of sync with it) */}
-      {isEnabled("map", moduleStates) && contactInfo.address && (
+      {/* COMPONENT: map (optional — the main branch's pasted Google Maps link shows the clinic's own
+          listing, exactly as Google Maps does; without one it searches the Contact Us address,
+          the same admin-editable value shown in the Contact Us section below) */}
+      {isEnabled("map", moduleStates) && mapEmbedSrc(mapQuery) && (
         <section
-          className={`mx-auto ${sectionMaxW} px-6 py-20`}
+          className={`mx-auto w-full ${sectionMaxW} px-4 py-16 sm:px-6 lg:py-20`}
           style={{ order: sectionOrder.map }}
         >
           <h2 className="text-center text-[clamp(1.75rem,3.4vw,2.5rem)] font-extrabold tracking-tight">{map.heading}</h2>
-          <p className="mt-2 text-center text-muted">{contactInfo.address}</p>
-          <div className="mt-10 aspect-16/6 w-full overflow-hidden rounded-xl border border-border">
+          {contactInfo.address && <p className="mt-2 text-center text-muted">{contactInfo.address}</p>}
+          <div className="mt-10 aspect-[4/3] w-full overflow-hidden rounded-[18px] border border-border sm:aspect-[16/7]">
             <iframe
               title={t("home.mapTitle")}
-              className="h-full w-full grayscale"
+              className="h-full w-full"
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
-              src={`https://www.google.com/maps?q=${encodeURIComponent(contactInfo.address_en || contactInfo.address)}&output=embed`}
+              src={mapEmbedSrc(mapQuery)}
             />
           </div>
+          <p className="mt-4 text-center">
+            <a
+              href={mapOpenHref(mapQuery)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 font-bold text-primary hover:underline"
+            >
+              <IconMapPin size={18} aria-hidden="true" />
+              {t("home.openInMaps")}
+            </a>
+          </p>
         </section>
       )}
 
