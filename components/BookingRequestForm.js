@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { IconCircleCheck, IconPhone, IconExternalLink } from "@tabler/icons-react";
 import { useLocale, useT } from "@/components/LocaleContext";
+import BotCheckBox from "@/components/BotCheckBox";
 import { callBooking, clockText, dayText, newRequestId } from "@/lib/bookingBrowser";
+import { booksAtOnce, canOpenDay, canPick, keepChoice, refusedKey } from "@/lib/bookingChoice";
 import { carriedDraft, clearCarriedDraft, noteDraft } from "@/lib/bookingDraft";
 
 const fieldClass =
@@ -13,7 +15,6 @@ const labelClass = "block text-sm font-semibold text-foreground";
 const buttonOutline = "inline-flex items-center gap-2 rounded-full border border-border bg-surface px-5 py-2.5 text-sm font-semibold hover:bg-surface-alt";
 
 const telHref = (number) => `tel:${number.replace(/[^\d+]/g, "")}`;
-const canPick = (status) => status === "open" || status === "few";
 
 const BLANK = { patientName: "", phone: "", age: "", gender: "", problem: "", forSomeoneElse: false, callerName: "", callerPhone: "", website: "" };
 
@@ -33,7 +34,9 @@ function Status({ status, t }) {
       ? "bg-green-600/10 text-green-700 dark:text-green-400"
       : status === "few"
         ? "bg-amber-500/15 text-amber-800 dark:text-amber-400"
-        : "bg-surface-alt text-muted";
+        : status === "closed"
+          ? "bg-primary/10 text-primary"
+          : "bg-surface-alt text-muted";
   return <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${colour}`}>{t(`docRequest.${status}`)}</span>;
 }
 
@@ -44,8 +47,16 @@ export default function BookingRequestForm({ base, slug, doctorName, phone, fall
   const [stage, setStage] = useState("loading");
   const [problemText, setProblemText] = useState("");
   const [availability, setAvailability] = useState(null);
-  const [date, setDate] = useState(null);
-  const [sessionKey, setSessionKey] = useState(null);
+  // The chosen day and session, kept together: see keepChoice.
+  const [choice, setChoice] = useState({ date: null, sessionKey: null });
+  const { date, sessionKey } = choice;
+  // Sessions JafzBiz has just refused to book at once: their button is "Send request", and only the visitor presses it.
+  const [refused, setRefused] = useState(() => new Set());
+  // JafzBiz's "are you a person" check, when it wants one. A token works once.
+  const [botKey, setBotKey] = useState(null);
+  const [botToken, setBotToken] = useState(null);
+  const [botRound, setBotRound] = useState(0);
+  const onToken = useCallback((token) => setBotToken(token), []);
   const [slot, setSlot] = useState(null);
   // What was typed for another doctor a moment ago, if the doctor box brought the visitor here.
   const [fields, setFields] = useState(() => carriedDraft() || BLANK);
@@ -55,20 +66,15 @@ export default function BookingRequestForm({ base, slug, doctorName, phone, fall
   const requestId = useRef(null);
   const sentRef = useRef(null);
 
+  // closed=true: also the sessions whose online booking has shut, so the visitor is told to call.
   const loadDays = useCallback(
-    () => callBooking(`${base}/doctors/${encodeURIComponent(slug)}/availability`),
+    () => callBooking(`${base}/doctors/${encodeURIComponent(slug)}/availability?closed=true`),
     [base, slug]
   );
 
   const showDays = useCallback((days) => {
     setAvailability(days);
-    // Keep what was chosen while it is still open, else take the first open session.
-    setDate((current) => {
-      const open = (day) => day.sessions.some((s) => canPick(s.status));
-      const chosen = days.days.find((d) => d.date === current && open(d)) || days.days.find(open);
-      setSessionKey(chosen?.sessions.find((s) => canPick(s.status))?.key ?? null);
-      return chosen?.date ?? null;
-    });
+    setChoice((current) => keepChoice(days.days, current.date, current.sessionKey));
     setSlot(null);
   }, []);
 
@@ -76,12 +82,12 @@ export default function BookingRequestForm({ base, slug, doctorName, phone, fall
     let gone = false;
     Promise.all([callBooking(base), loadDays()]).then(([clinic, days]) => {
       if (gone) return;
-      // A robot check on JafzBiz can only be passed on its own page.
-      if (!clinic.ok || !days.ok || clinic.data?.botCheckKey) {
+      if (!clinic.ok || !days.ok) {
         setProblemText(days.status === 404 ? days.data?.error || "" : "");
         setStage("unavailable");
         return;
       }
+      setBotKey(clinic.data?.botCheckKey || null);
       showDays(days.data);
       setStage("ready");
     });
@@ -129,6 +135,42 @@ export default function BookingRequestForm({ base, slug, doctorName, phone, fall
     );
   }
 
+  if (sent?.status === "booked" && sent.serial != null) {
+    const time = sent.slotMinute ?? null;
+    return (
+      <div ref={sentRef} tabIndex={-1} role="status" className="rounded-2xl border border-green-600/30 bg-green-600/5 p-6 text-center">
+        <IconCircleCheck size={48} className="mx-auto text-green-600" aria-hidden="true" />
+        <h2 className="mt-3 text-xl font-bold">{t("docBook.bookedTitle")}</h2>
+        <p className="mt-3 text-sm text-muted">{t("docBook.yourSerial")}</p>
+        <p className="text-6xl font-extrabold leading-tight text-primary">{sent.serial.toLocaleString(locale === "bn" ? "bn-BD" : "en-US", { useGrouping: false })}</p>
+        <p className="mt-2 font-semibold">{doctorName}</p>
+        <p>
+          {dayText(sent.date, locale, { weekday: "long", day: "numeric", month: "long" })}
+          {sent.sessionName && ` · ${sent.sessionName} (${clockText(sent.startMinute)} - ${clockText(sent.endMinute)})`}
+          {sent.branch && ` · ${sent.branch}`}
+        </p>
+        <p className={`mt-2 ${time != null ? "font-bold" : "text-sm text-muted"}`}>{time != null ? t("docBook.yourTime", { time: clockText(time) }) : t("docBook.serialIsPlace")}</p>
+        <p className="mt-4 text-sm text-muted">{t("docRequest.keepRef")}</p>
+        <p className="text-2xl font-extrabold tracking-wide text-primary">{sent.reference}</p>
+        <p className="mt-3 text-sm">{t("docBook.ifCancelled")}</p>
+        <div className="mt-5 flex flex-wrap justify-center gap-3">
+          <a
+            href={`/doctors/request-status?ref=${encodeURIComponent(sent.reference)}`}
+            className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
+          >
+            {t("docRequest.checkLink")}
+          </a>
+          <CallButton phone={sent.bookingPhone || phone} t={t} />
+        </div>
+        <p className="mt-4">
+          <Link href="/doctors" className="text-sm font-semibold text-primary hover:underline">
+            {t("appointment.backToDoctors")}
+          </Link>
+        </p>
+      </div>
+    );
+  }
+
   if (sent) {
     return (
       <div ref={sentRef} tabIndex={-1} role="status" className="rounded-2xl border border-green-600/30 bg-green-600/5 p-6 text-center">
@@ -162,7 +204,10 @@ export default function BookingRequestForm({ base, slug, doctorName, phone, fall
 
   const days = availability.days;
   const day = days.find((d) => d.date === date) || null;
-  const session = day?.sessions.find((s) => s.key === sessionKey) || null;
+  const session = day?.sessions.find((s) => s.key === sessionKey && canPick(s.status)) || null;
+  const atOnce = booksAtOnce(date, session, refused);
+  const dayHasOpen = Boolean(day?.sessions.some((s) => canPick(s.status)));
+  const dayHasClosed = Boolean(day?.sessions.some((s) => s.status === "closed"));
   const anyOpen = days.some((d) => d.sessions.some((s) => canPick(s.status)));
 
   if (!anyOpen) {
@@ -180,9 +225,9 @@ export default function BookingRequestForm({ base, slug, doctorName, phone, fall
   };
 
   function pickDay(next) {
-    setDate(next.date);
-    setSessionKey(next.sessions.find((s) => canPick(s.status))?.key ?? null);
+    setChoice({ date: next.date, sessionKey: next.sessions.find((s) => canPick(s.status))?.key ?? null });
     setSlot(null);
+    setError("");
   }
 
   async function send(e) {
@@ -190,6 +235,7 @@ export default function BookingRequestForm({ base, slug, doctorName, phone, fall
     if (sending) return;
     if (!day || !session) return setError(t("docRequest.pickSession"));
     if (availability.timeSlots && !slot) return setError(t("docRequest.pickTime"));
+    if (botKey && !botToken) return setError(t("docBook.botWait"));
     const age = fields.age.replace(/[০-৯]/g, (digit) => digit.charCodeAt(0) - 0x09e6).trim();
     setSending(true);
     setError("");
@@ -208,15 +254,24 @@ export default function BookingRequestForm({ base, slug, doctorName, phone, fall
       callerName: fields.forSomeoneElse ? fields.callerName : null,
       callerPhone: fields.forSomeoneElse ? fields.callerPhone : null,
       requestId: requestId.current,
-      botToken: null,
+      botToken,
+      // True only when the button says "Book and get serial". Without it JafzBiz takes a request.
+      instant: atOnce,
       // The box nobody sees: only a robot fills it.
       website: fields.website || null,
     });
     if (answer.ok && answer.data?.reference) {
       setSent(answer.data);
     } else {
+      // It cannot be booked at once any more. Nothing was saved, and nothing is sent until the visitor presses again.
+      const noLongerAtOnce = answer.data?.code === "instant_unavailable";
+      if (noLongerAtOnce) setRefused((current) => new Set(current).add(refusedKey(day.date, session.key)));
       // Everything typed stays on screen. JafzBiz's own words say what to put right.
-      setError(answer.status === 429 ? t("docRequest.tooMany") : answer.data?.error || t("docRequest.failed"));
+      setError(answer.status === 429 ? t("docRequest.tooMany") : noLongerAtOnce ? t("docBook.instantGone") : answer.data?.error || t("docRequest.failed"));
+      setBotToken(null);
+      setBotRound((round) => round + 1);
+      // No answer at all keeps the same id, so pressing again cannot book twice. An answered refusal saved nothing.
+      if (answer.status !== 0) requestId.current = null;
       // The session or time has gone: show what is open now.
       if (answer.status === 409) {
         const fresh = await loadDays();
@@ -232,12 +287,11 @@ export default function BookingRequestForm({ base, slug, doctorName, phone, fall
         <legend className="text-lg font-bold">{t("docRequest.stepDay")}</legend>
         <div className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-2">
           {days.map((d) => {
-            const open = d.sessions.some((s) => canPick(s.status));
             return (
               <button
                 key={d.date}
                 type="button"
-                disabled={!open}
+                disabled={!canOpenDay(d)}
                 aria-pressed={d.date === date}
                 onClick={() => pickDay(d)}
                 className={`rounded-xl border p-2 text-center text-sm ${
@@ -262,8 +316,9 @@ export default function BookingRequestForm({ base, slug, doctorName, phone, fall
                 disabled={!canPick(s.status)}
                 aria-pressed={s.key === sessionKey}
                 onClick={() => {
-                  setSessionKey(s.key);
+                  setChoice({ date: day.date, sessionKey: s.key });
                   setSlot(null);
+                  setError("");
                 }}
                 className={`flex w-full flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-3 text-left text-sm ${
                   s.key === sessionKey ? "border-2 border-primary bg-primary/10" : "border-border bg-surface"
@@ -273,9 +328,20 @@ export default function BookingRequestForm({ base, slug, doctorName, phone, fall
                   <span className="font-semibold">{s.name}</span> · {clockText(s.startMinute)} - {clockText(s.endMinute)}
                   {s.branch && ` · ${s.branch}`}
                 </span>
-                <Status status={s.status} t={t} />
+                <span className="flex flex-wrap items-center gap-1.5">
+                  {canPick(s.status) && s.instantFull && (
+                    <span className="inline-block rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:text-amber-400">{t("docBook.instantFull")}</span>
+                  )}
+                  <Status status={s.status} t={t} />
+                </span>
               </button>
             ))}
+            {dayHasClosed && (
+              <div className="space-y-2 pt-1">
+                <p className="text-sm text-muted">{t("docBook.closedNote")}</p>
+                <CallButton phone={phone} t={t} />
+              </div>
+            )}
           </div>
         )}
 
@@ -299,6 +365,8 @@ export default function BookingRequestForm({ base, slug, doctorName, phone, fall
         )}
       </fieldset>
 
+      {/* A day with nothing to send (online booking closed) has no patient form. What was typed is kept. */}
+      {dayHasOpen && (
       <fieldset className="min-w-0 space-y-4">
         <legend className="text-lg font-bold">{t("docRequest.stepPatient")}</legend>
         {/* Honeypot */}
@@ -371,6 +439,9 @@ export default function BookingRequestForm({ base, slug, doctorName, phone, fall
           </div>
         )}
       </fieldset>
+      )}
+
+      {botKey && dayHasOpen && <BotCheckBox key={botRound} siteKey={botKey} onToken={onToken} />}
 
       {error && (
         <p role="alert" className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-400">
@@ -378,12 +449,20 @@ export default function BookingRequestForm({ base, slug, doctorName, phone, fall
         </p>
       )}
 
-      <div className="space-y-3">
-        <button type="submit" disabled={sending} className="w-full rounded-full bg-accent px-6 py-3.5 text-base font-semibold text-accent-foreground hover:brightness-90 disabled:opacity-60">
-          {sending ? t("docRequest.sending") : t("docRequest.send")}
-        </button>
-        <p className="text-center text-xs text-muted">{t("docRequest.privacy")}</p>
-      </div>
+      {dayHasOpen && (
+        <div className="space-y-3">
+          {/* Said next to the button, for the chosen session: what pressing it does. */}
+          {session && (
+            <p className={session.instantFull ? "rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm font-medium" : "text-center text-sm font-medium"}>
+              {t(atOnce ? "docBook.instantNow" : session.instantFull ? "docBook.instantFullNote" : "docRequest.intro")}
+            </p>
+          )}
+          <button type="submit" disabled={sending} className="w-full rounded-full bg-accent px-6 py-3.5 text-base font-semibold text-accent-foreground hover:brightness-90 disabled:opacity-60">
+            {atOnce ? (sending ? t("docBook.booking") : t("docBook.bookNow")) : sending ? t("docRequest.sending") : t("docRequest.send")}
+          </button>
+          <p className="text-center text-xs text-muted">{t("docRequest.privacy")}</p>
+        </div>
+      )}
     </form>
   );
 }

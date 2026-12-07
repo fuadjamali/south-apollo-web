@@ -79,7 +79,7 @@ function MiniDoctorCard({ doctor, locale, t, hotline }) {
         {doctor.book_url && (
           <a
             href={doctor.book_url}
-            aria-label={`${t("doctors.book")} — ${name}`}
+            aria-label={`${t(doctor.book_instant ? "doctors.book" : "doctors.request")} — ${name}`}
             className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-accent-foreground hover:brightness-90"
           >
             <IconCalendarPlus size={15} aria-hidden="true" />

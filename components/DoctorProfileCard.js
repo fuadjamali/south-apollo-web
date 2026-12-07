@@ -115,7 +115,7 @@ export default function DoctorProfileCard({ doctor, locale, t, hotline, full = f
             className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-accent px-3 py-2.5 text-sm font-semibold text-accent-foreground hover:brightness-90"
           >
             <IconCalendarPlus size={16} aria-hidden="true" />
-            {t("doctors.book")}
+            {t(doctor.book_instant ? "doctors.book" : "doctors.request")}
           </a>
         )}
         {phone && (

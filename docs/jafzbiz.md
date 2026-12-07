@@ -25,8 +25,13 @@ The settings are kept in the website database (table `jafzbiz_settings`), the ke
 
 - Find a Doctor with search and the clinic's body finder, the home page teaser and the chat helper, with visiting days, times and rooms as JafzBiz has them.
 - A page for each doctor (`/doctors/<name>`) and specialty (`/specialties/<name>`), with search engine data.
-- **Book appointment** (`/doctors/<name>/book`): the visitor's browser sends the request straight to JafzBiz, and the clinic desk books it there. Patient details never pass through the website.
-- `/doctors/request-status`: a request is looked up with its reference and mobile number.
+- **Book appointment** or **Request appointment** (`/doctors/<name>/book`), as the doctor is set in JafzBiz. The visitor's browser sends straight to JafzBiz; patient details never pass through the website.
+  - The button under the form follows the chosen session: **Book and get serial** (booked at once, the serial is shown) or **Send request** (the clinic desk books it there). A doctor set to instant can have a session that is request only (**Instant places full · Request**). The website sends `instant: true` only with the first button. If JafzBiz answers `instant_unavailable`, nothing was saved and the visitor must press **Send request** themselves.
+  - A session whose online booking has closed says **Call us**.
+  - **More** in Find a Doctor has an **Instant booking** filter when any doctor has it.
+  - JafzBiz's "are you a person" check is shown when JafzBiz asks for it. Before it is switched on there, the Cloudflare key must allow this website's addresses.
+- `/doctors/request-status`: a request or booking is looked up with its reference and mobile number. **On hold** means the clinic cancelled that session.
+- A JafzBiz that does not have instant booking yet sends no `bookingMode`: every doctor is then request only.
 - The old address `/doctors/book?doctor=<number>` goes to Find a Doctor.
 
 ## When JafzBiz does not answer
@@ -45,7 +50,7 @@ The tables `doctors`, `doctor_specialties` and `doctor_appointments`, the photos
 | `lib/jafzbizRules.js`, `lib/jafzbizSettings.js`, `lib/secretBox.js` | the connection settings and the encrypted key |
 | `lib/jafzbizMap.js`, `lib/doctorSearch.js` | the doctor rows, the body finder and the search |
 | `lib/doctorDirectory.js` | what the public pages get |
-| `lib/bookingBrowser.js`, `components/BookingRequestForm.js`, `components/RequestStatusForm.js` | requests, sent from the visitor's browser |
+| `lib/bookingBrowser.js`, `lib/bookingChoice.js`, `components/BookingRequestForm.js`, `components/BotCheckBox.js`, `components/RequestStatusForm.js` | bookings and requests, sent from the visitor's browser |
 | `app/admin/(protected)/doctors`, `components/DoctorsApiForm.js`, `lib/jafzbizBookingCheck.js` | Content > Doctors |
 
-Tests: `node --test scripts/jafzbiz-map.test.mjs scripts/jafzbiz-cache.test.mjs`
+Tests: `node --test scripts/jafzbiz-map.test.mjs scripts/jafzbiz-cache.test.mjs scripts/booking-choice.test.mjs`

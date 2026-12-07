@@ -11,12 +11,13 @@ import { buildPageMetadata } from "@/lib/seo";
 import { getDoctorDirectory, hotlineFor, toPublicDirectory } from "@/lib/doctorDirectory";
 import { getHealthCheckupPage } from "@/lib/healthPackages";
 
-// The request form for one doctor. The visitor's browser sends the request straight to JafzBiz.
+// The booking form for one doctor: a serial at once for some, a request for others. The visitor's browser sends it straight to JafzBiz.
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }) {
-  const [{ slug }, { t }] = await Promise.all([params, getT()]);
-  return buildPageMetadata({ title: t("docRequest.pageTitle"), path: `/doctors/${slug}/book`, noIndex: true });
+  const [{ slug }, { t }, directory] = await Promise.all([params, getT(), getDoctorDirectory()]);
+  const instant = directory.doctors?.find((d) => d.slug === decodeURIComponent(slug))?.book_instant;
+  return buildPageMetadata({ title: t(instant ? "docBook.pageTitle" : "docRequest.pageTitle"), path: `/doctors/${slug}/book`, noIndex: true });
 }
 
 const pick = (row, field, locale) => (locale === "bn" ? row[`${field}_bn`] || row[`${field}_en`] : row[`${field}_en`] || row[`${field}_bn`]);
@@ -46,8 +47,8 @@ export default async function BookDoctorPage({ params }) {
         </Link>
         <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="text-3xl font-bold">{t("docRequest.pageTitle")}</h1>
-            <p className="mt-2 text-muted">{t("docRequest.intro")}</p>
+            <h1 className="text-3xl font-bold">{t(doctor.book_instant ? "docBook.pageTitle" : "docRequest.pageTitle")}</h1>
+            <p className="mt-2 text-muted">{t(doctor.book_instant ? "docBook.intro" : "docRequest.intro")}</p>
           </div>
           <div className="w-full sm:w-80">
             <DoctorSwitcher doctors={toPublicDirectory(directory).doctors.filter((d) => d.book_url)} current={doctor.slug} />
@@ -102,9 +103,9 @@ export default async function BookDoctorPage({ params }) {
             <div className="rounded-2xl border border-border bg-surface-alt p-6 text-sm">
               <h2 className="font-bold">{t("docRequest.nextTitle")}</h2>
               <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-muted">
-                <li>{t("docRequest.next1")}</li>
-                <li>{t("docRequest.next2")}</li>
-                <li>{t("docRequest.next3")}</li>
+                {[1, 2, 3].map((step) => (
+                  <li key={step}>{t(`${doctor.book_instant ? "docBook" : "docRequest"}.next${step}`)}</li>
+                ))}
               </ol>
               <Link href="/doctors/request-status" className="mt-3 inline-block font-semibold text-primary hover:underline">
                 {t("docRequest.checkLink")}

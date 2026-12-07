@@ -64,7 +64,8 @@ export default function RequestStatusForm({ base, initialReference = "" }) {
         {result && (
           <div className="mt-5 rounded-xl border border-border bg-surface-alt p-4">
             <p className="text-lg font-bold">
-              {t(`docStatus.${result.status}`)}
+              {/* "On hold" comes as cancelled with a mark: the booking is kept and may come back. */}
+              {t(result.status === "cancelled" && result.onHold ? "docStatus.onHold" : `docStatus.${result.status}`)}
               {result.status === "booked" && result.serial != null && ` · ${t("docStatus.serial", { serial: result.serial })}`}
             </p>
             <p className="mt-1">

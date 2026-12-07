@@ -188,7 +188,7 @@ export default function DoctorsApiForm({ form, status, problem, live }) {
           />
           <p className="mt-1 text-xs text-muted">Stored encrypted and never shown again. A new address needs the key typed again.</p>
 
-          {check("takeRequests", "Take appointment requests on this website", "When off, doctors show only the call button. While JafzBiz is a test system, the request form says it does not book an appointment.")}
+          {check("takeRequests", "Take appointment requests on this website", "When off, doctors show only the call button. Doctors set to Instant booking in JafzBiz give a serial at once; the others take a request. While JafzBiz is a test system, the form says it does not book an appointment.")}
           {check("hideFromSearch", "Ask search engines not to list the doctor pages", "Keep this ticked until the doctors are checked and the website is linked to the live JafzBiz.")}
 
           <div className="mt-5 flex flex-wrap items-center gap-2">

@@ -15,7 +15,7 @@ import { sharedNumber } from "@/lib/serialNumber";
 // to components/DoctorFinder.js; the day, fee, online and shortcut choices are only here.
 
 const PAGE = 10;
-const NO_EXTRAS = { shortcut: null, day: null, online: false, maxFee: null };
+const NO_EXTRAS = { shortcut: null, day: null, online: false, maxFee: null, instant: false };
 
 const pick = (row, field, locale) => (locale === "bn" ? row[`${field}_bn`] || row[`${field}_en`] : row[`${field}_en`] || row[`${field}_bn`]);
 const telHref = (number) => `tel:${number.replace(/[^\d+]/g, "")}`;
@@ -88,10 +88,10 @@ function DoctorRow({ doctor, when, today, phone, shared, hidden, onOpen }) {
         {doctor.book_url && (
           <a
             href={doctor.book_url}
-            aria-label={`${t("doctors.book")}: ${name}`}
+            aria-label={`${t(doctor.book_instant ? "doctors.book" : "doctors.request")}: ${name}`}
             className="inline-flex min-h-9 min-w-16 items-center justify-center rounded-full bg-accent px-3 text-sm font-bold text-accent-foreground hover:brightness-90 md:min-w-24"
           >
-            {t("doctors.phone.book")}
+            {t(doctor.book_instant ? "doctors.phone.book" : "doctors.phone.request")}
           </a>
         )}
         {phone && (
@@ -191,6 +191,7 @@ export default function DoctorFinderPhone({
     specialty && { id: "specialty", text: pick(specialty, "name", locale), remove: () => onSpecialty(null) },
     day && { id: "day", text: dayLabel(day, now, locale), remove: () => set({ day: null }) },
     applied.online && { id: "online", text: t("doctors.telehealth"), remove: () => set({ online: false }) },
+    applied.instant && { id: "instant", text: t("doctors.phone.instant"), remove: () => set({ instant: false }) },
     applied.maxFee && { id: "fee", text: t("doctors.phone.feeUpTo", { amount: number(applied.maxFee) }), remove: () => set({ maxFee: null }) },
   ].filter(Boolean);
 
@@ -303,6 +304,11 @@ export default function DoctorFinderPhone({
     panel = (
       <BottomSheet title={t("doctors.phone.moreFilters")} onClose={close}>
         <div className="flex flex-wrap gap-2 py-2">
+          {doctors.some((d) => d.book_instant) && (
+            <button type="button" aria-pressed={applied.instant} onClick={() => set({ instant: !applied.instant })} className={pill(applied.instant)}>
+              {t("doctors.phone.instant")}
+            </button>
+          )}
           {doctors.some((d) => d.telehealth) && (
             <button type="button" aria-pressed={applied.online} onClick={() => set({ online: !applied.online })} className={pill(applied.online)}>
               {t("doctors.telehealth")}
@@ -376,7 +382,7 @@ export default function DoctorFinderPhone({
           {finder.areas.length > 0 && filterButton("problem", Boolean(problem), t("doctors.phone.problem"))}
           {filterButton("specialty", Boolean(specialtyId), t("doctors.phone.specialty"))}
           {filterButton("day", Boolean(day), t("doctors.phone.day"))}
-          {(fees.length > 0 || doctors.some((d) => d.telehealth)) && filterButton("more", applied.online || Boolean(applied.maxFee), t("doctors.phone.more"))}
+          {(fees.length > 0 || doctors.some((d) => d.telehealth || d.book_instant)) && filterButton("more", applied.online || applied.instant || Boolean(applied.maxFee), t("doctors.phone.more"))}
         </div>
       </div>
 
