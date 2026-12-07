@@ -13,7 +13,23 @@ that almost certainly represents more real work than its cluster's estimate show
 number here as a floor, not a precise record — useful for a rough sense of where the time went,
 not for billing to the hour.
 
-## 2026-12-07 (~5h 06m) ⚠️
+## 2026-12-07 (~5h 58m) ⚠️
+
+- **20:16 – 21:08** — Two home page improvements, each released and checked live.
+  - **Specialists section:** the words, departments and a "See all doctors" button are on the
+    left. Four doctors are on the right, picked at random on each visit, from different departments
+    where possible. On phones the doctors come between the words and the departments. All four
+    fit on a 900px-tall desktop screen.
+  - **Sharper home photos** (doctor photos unchanged):
+    - Fresh frames from the original 1080p film, saved at full size (1688×950) and high quality,
+      with light sharpening. The old files were heavily compressed (the CT photo was 38 KB).
+    - Served at quality 90 instead of 75.
+    - Size hints fixed: since the pages were widened, browsers had been downloading pictures 10–20%
+      too small. Checked at phone, laptop, desktop and very wide sizes.
+    - The three patient faces are already as large as the film allows.
+  - All 50 tests and the build passed.
+  - Dr. Md. Amirul Islam has a cartoon picture in JafzBiz and can now appear among the random
+    four. Upload a real photo, or remove the cartoon so the home page skips him.
 
 - **15:45 – 19:11** — New home page on branch `home-redesign`, built from
   `mockup/home-redesign.html` with the clinic's own photos and a short film cut from its video.
@@ -339,8 +355,8 @@ not for billing to the hour.
 | 2026-09-29 | 1h 00m | 33h 24m |
 | 2026-11-30 | 1h 32m | 34h 56m |
 | 2026-12-03 | 0h 30m | 35h 26m |
-| 2026-12-07 | 5h 06m | **40h 32m** |
+| 2026-12-07 | 5h 58m | **41h 24m** |
 
-**Running total: ~40h 32m** across 22 working days (2026-08-11 → 2026-12-07) — a floor, not a
+**Running total: ~41h 24m** across 22 working days (2026-08-11 → 2026-12-07) — a floor, not a
 ceiling, per the caveats above. Not counted: work with no commit. Add a new dated entry per work
 session going forward; keep the newest at the top.
