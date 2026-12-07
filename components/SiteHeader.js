@@ -24,7 +24,7 @@ export default function SiteHeader({
   // "Get in touch" targets the home page's footer (nav anchors are already rewritten by
   // lib/siteHeader.js buildSiteNav).
   onHomePage = true,
-  // Find a Doctor: a short header that scrolls away (the search bar takes the top of the screen). On a phone it has a
+  // Find a Doctor: a short header. On a phone it has a
   // call button; the extra "Find Doctor" button, which would only lead to the page already open, is left out.
   compact = false,
   callNumber = "",
@@ -71,7 +71,7 @@ export default function SiteHeader({
       </div>
     )}
     {/* Above the floating buttons (z-20), so the open menu is not under them; the chat panel (z-30) stays on top. */}
-    <header className={`${compact ? "relative" : "sticky top-0"} z-[25] border-b border-border bg-background/90 backdrop-blur-md`}>
+    <header className={`sticky top-0 z-[25] border-b border-border bg-background/90 backdrop-blur-md`}>
       <nav className={`mx-auto flex max-w-site items-center justify-between gap-2 px-4 sm:gap-6 sm:px-6 ${compact ? "h-[60px] py-0" : "py-3"}`}>
         {onHomePage ? (
           <button
@@ -173,8 +173,8 @@ export default function SiteHeader({
       {menuOpen && (
         // The header stays on screen, so a menu longer than the screen scrolls inside itself.
         <div
-          className={`border-t border-border bg-background xl:hidden ${
-            compact ? "" : "max-h-[calc(100dvh-73px)] overflow-y-auto overscroll-contain md:max-h-[calc(100dvh-85px)]"
+          className={`overflow-y-auto overscroll-contain border-t border-border bg-background xl:hidden ${
+            compact ? "max-h-[calc(100dvh-61px)]" : "max-h-[calc(100dvh-73px)] md:max-h-[calc(100dvh-85px)]"
           }`}
         >
           <div className="flex flex-col gap-1 px-6 py-4 text-sm font-medium">

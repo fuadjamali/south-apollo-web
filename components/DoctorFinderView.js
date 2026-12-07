@@ -14,7 +14,7 @@ import { sharedNumber } from "@/lib/serialNumber";
 // tablet). Both keep the search and filters at the top, and a doctor's details in a panel. The search, the chosen problem and specialty belong
 // to components/DoctorFinder.js; the day, fee, online and shortcut choices are only here.
 
-const PAGE = 12;
+const PAGE = 20; // fills whole rows of four and of five
 const NO_EXTRAS = { shortcut: null, day: null, online: false, maxFee: null, instant: false };
 
 const pick = (row, field, locale) => (locale === "bn" ? row[`${field}_bn`] || row[`${field}_en`] : row[`${field}_en`] || row[`${field}_bn`]);
@@ -80,7 +80,7 @@ function DoctorRow({ doctor, when, today, phone, shared, hidden, onOpen }) {
         )}
         <span className="min-w-0 flex-1 md:flex-none md:px-3 md:pt-3">
           <span className="block text-sm font-bold leading-snug md:text-[15px]">{name}</span>
-          <span className="block truncate text-xs text-muted md:text-[13px] md:font-semibold md:text-primary">{pick(doctor, "specialty", locale)}</span>
+          <span className="block truncate text-xs text-muted md:line-clamp-2 md:whitespace-normal md:text-[13px] md:font-semibold md:text-primary">{pick(doctor, "specialty", locale)}</span>
           <span className="text-xs text-muted max-md:hidden md:line-clamp-2">{pick(doctor, "degrees", locale)}</span>
           <span className={`mt-0.5 block text-xs leading-snug md:text-[13px] ${today ? "font-bold text-green-700 dark:text-green-400" : "font-semibold"}`}>{when}</span>
         </span>
@@ -371,8 +371,8 @@ export default function DoctorFinderPhone({
 
   return (
     <div>
-      {/* Search and filters stay at the top of the screen; the site header scrolls away above them. */}
-      <div className="sticky top-0 z-[15] border-b border-border bg-background px-4 pb-2.5 pt-2 md:flex md:items-center md:gap-2.5 md:px-6 md:py-2.5">
+      {/* Search and filters scroll with the list; the site header is what stays at the top. */}
+      <div className="relative z-[15] border-b border-border bg-background px-4 pb-2.5 pt-2 md:flex md:items-center md:gap-2.5 md:px-6 md:py-2.5">
         <div className="relative md:min-w-0 md:flex-1">
           <IconSearch size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
           <input
@@ -400,10 +400,11 @@ export default function DoctorFinderPhone({
         </div>
       </div>
 
+      {/* All of them in view: they wrap, and on a phone stretch to fill each row. */}
       {shortcuts.length > 0 && (
-        <div className="flex gap-2 overflow-x-auto px-4 pt-2.5 [scrollbar-width:none] md:flex-wrap md:px-6">
+        <div className="flex flex-wrap gap-2 px-4 pt-2.5 md:px-6">
           {shortcuts.map((s) => (
-            <button key={s.id} type="button" aria-pressed={applied.shortcut === s.id} onClick={() => chooseShortcut(s.id)} className={pill(applied.shortcut === s.id)}>
+            <button key={s.id} type="button" aria-pressed={applied.shortcut === s.id} onClick={() => chooseShortcut(s.id)} className={`${pill(applied.shortcut === s.id)} grow md:grow-0`}>
               {t(`doctors.phone.shortcut.${s.id}`)}
             </button>
           ))}
@@ -430,7 +431,7 @@ export default function DoctorFinderPhone({
       {alert && <div className="px-4 md:px-6">{alert}</div>}
 
       {suggestions.length > 0 && (
-        <div className="flex items-center gap-2 overflow-x-auto px-4 pt-2.5 [scrollbar-width:none] md:flex-wrap md:px-6">
+        <div className="flex flex-wrap items-center gap-2 px-4 pt-2.5 md:px-6">
           <span className="shrink-0 text-xs font-semibold text-muted">{t("doctors.suggested")}</span>
           {suggestions.map((s) => (
             <button
@@ -469,7 +470,7 @@ export default function DoctorFinderPhone({
           </div>
         </div>
       ) : (
-        <ul className="md:grid md:grid-cols-3 md:gap-4 md:px-6 lg:grid-cols-4">
+        <ul className="md:grid md:grid-cols-3 md:gap-4 md:px-6 lg:grid-cols-4 xl:grid-cols-5">
           {found.map((d, i) => (
             <DoctorRow
               key={d.id}
