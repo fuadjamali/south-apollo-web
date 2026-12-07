@@ -182,7 +182,10 @@ export default async function SiteFooter({ onHomePage = false, noFloating = fals
           </div>
 
           <div className="flex flex-wrap justify-between gap-x-4 gap-y-2 border-t border-white/10 py-5 text-[13px]">
-            <span>{t("footer.copyright", { year: new Date().getFullYear(), name: business.name })}</span>
+            <span>
+              {t("footer.copyright", { year: new Date().getFullYear(), name: business.name })}
+              <span className="mt-1 block">{t("footer.poweredBy")}</span>
+            </span>
             {/* Only pages an admin has actually published at /admin/legal get linked. */}
             {publishedLegalPages.length > 0 && (
               <span className="flex flex-wrap gap-4">
