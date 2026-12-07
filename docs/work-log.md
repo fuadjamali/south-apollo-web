@@ -1,6 +1,6 @@
 # Work Log
 
-Reconstructed from the full commit history (`git log`, 88 commits, 2026-08-11 to present) —
+Reconstructed from the full commit history (`git log`, all commits from 2026-08-11 to 2026-12-07) —
 **not a real timer**. Methodology: commits on the same date within 60 minutes of each other are
 grouped into one working session; each session gets a 20-minute buffer before its first commit
 and 10 minutes after its last (time spent before the first save and wrapping up after the last);
@@ -12,6 +12,62 @@ no timestamp trail for the clustering to see. Days flagged ⚠️ below contain 
 that almost certainly represents more real work than its cluster's estimate shows. Treat every
 number here as a floor, not a precise record — useful for a rough sense of where the time went,
 not for billing to the hour.
+
+## 2026-12-07 (~30m) ⚠️
+
+- **~13:23** — Search results and the body finder now keep the clinic's doctor order: a doctor
+  with no Display order number comes after the numbered ones, not before. **Not visible in the
+  commit:** checked the live site and JafzBiz end to end; added Bangla specialty names, fixed two
+  doctors' Friday hours and set the doctor order (1–42, from the 29 November database backup) in
+  live JafzBiz, which the website follows. Typing order numbers on the Doctor Profile list was
+  built and released in JafzBiz the same day (a separate project, not counted here).
+
+## 2026-12-03 (~30m) ⚠️
+
+- **~21:12** — Security fixes after a penetration test: sign-in pauses after repeated wrong
+  passwords, limits on enquiries and visit records, checkout prices taken from the product list
+  instead of the browser, private keys on order and booking confirmation links, a safer member
+  sign-in redirect and stronger response headers.
+
+## 2026-11-30 (~1h 32m) ⚠️
+
+- **10:40 – 12:12** — Doctors now come only from the JafzBiz Website API: public doctor list with
+  body finder, doctor and specialty pages, booking request and request status pages, a phone
+  doctor finder, and the admin screen for the connection (the old doctor admin pages were
+  removed). Fixed an admin sign-in gap so that every admin action and address checks sign-in, with
+  a test for it. Made one Find a Doctor layout for phones and computers. Released to live. The
+  work behind these commits took far longer than their timestamps show.
+
+## 2026-09-29 (~1h 00m) ⚠️
+
+- **~12:47** — Added the doctor finder chat widget, a floating call button and randomly picked
+  doctors on the home page.
+- **~14:48** — Unmuted the hero section video.
+
+## 2026-09-28 (~2h 20m) ⚠️
+
+- **02:45 – 04:35** — Branches section with the clinic's real address and phone numbers; renamed
+  member login to patient portal; removed the membership status feature; fixed issues found in a
+  live site check; larger admin and patient login pages; lighter logos, portal page metadata and
+  security headers; Bangla for the Health Check-up page and gallery captions.
+- **~23:57** — Drag-and-drop reordering on the Doctors admin list.
+
+## 2026-09-27 (~5h 02m) ⚠️
+
+- **08:12 – 09:03** — Renamed the template to south-apollo-web, fixed a race when tables are first
+  created and pinned the Vercel region to Singapore.
+- **09:37 – 11:54** — Header logo work (dark variant, sizing, responsive), the "Find the Right
+  Doctor" hero illustration, the booking button in the mobile header and a colour theme matched to
+  the logo.
+- **14:08 – 14:40** — English and Bangla interface, with the same header and footer on every page.
+- **22:20 – 23:42** — Health Check-up packages page and the bilingual Doctor Finder; Bangla hero,
+  About, Vision and History text; doctor and check-up previews on the home page.
+
+## 2026-09-22 (~1h 13m)
+
+- **21:08 – 22:21** — One command to start the database and dev server; product photo manager
+  update with a 5:4 crop; rich text blog editor; hero legibility, height and focus controls;
+  gallery update.
 
 ## 2026-09-17 (~38m) ⚠️
 
@@ -208,8 +264,16 @@ not for billing to the hour.
 | 2026-09-08 | 0h 30m | 22h 11m |
 | 2026-09-11 | 0h 30m | 22h 41m |
 | 2026-09-15 | 0h 30m | 23h 11m |
-| 2026-09-17 | 0h 38m | **23h 49m** |
+| 2026-09-17 | 0h 38m | 23h 49m |
+| 2026-09-22 | 1h 13m | 25h 02m |
+| 2026-09-27 | 5h 02m | 30h 04m |
+| 2026-09-28 | 2h 20m | 32h 24m |
+| 2026-09-29 | 1h 00m | 33h 24m |
+| 2026-11-30 | 1h 32m | 34h 56m |
+| 2026-12-03 | 0h 30m | 35h 26m |
+| 2026-12-07 | 0h 30m | **35h 56m** |
 
-**Running total: ~23h 49m** across 15 working days (2026-08-11 → 2026-09-17) — a floor, not a
-ceiling, per the caveats above. Add a new dated entry per work session going forward; keep the
-newest at the top.
+**Running total: ~35h 56m** across 22 working days (2026-08-11 → 2026-12-07) — a floor, not a
+ceiling, per the caveats above. Not counted: work with no commit, including instant booking on the
+website (built on the `instant-booking` branch, not committed or released yet). Add a new dated
+entry per work session going forward; keep the newest at the top.
