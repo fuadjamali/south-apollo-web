@@ -56,7 +56,7 @@ export default function SiteHeader({
         compact header. It scrolls away; only the white header below stays at the top. */}
     {!compact && (
       <div className="bg-navy text-[13px] text-[#c9d6ee]">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-1.5 sm:px-6 2xl:max-w-7xl">
+        <div className="mx-auto flex max-w-site items-center justify-between gap-3 px-4 py-1.5 sm:px-6">
           {hotline ? (
             <a href={`tel:${hotline.replace(/[^\d+]/g, "")}`} className="flex items-center gap-1.5 hover:text-white">
               <IconPhone size={14} aria-hidden="true" />
@@ -72,7 +72,7 @@ export default function SiteHeader({
     )}
     {/* Above the floating buttons (z-20), so the open menu is not under them; the chat panel (z-30) stays on top. */}
     <header className={`${compact ? "relative" : "sticky top-0"} z-[25] border-b border-border bg-background/90 backdrop-blur-md`}>
-      <nav className={`mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 sm:gap-6 sm:px-6 2xl:max-w-7xl ${compact ? "h-[60px] py-0" : "py-3"}`}>
+      <nav className={`mx-auto flex max-w-site items-center justify-between gap-2 px-4 sm:gap-6 sm:px-6 ${compact ? "h-[60px] py-0" : "py-3"}`}>
         {onHomePage ? (
           <button
             type="button"

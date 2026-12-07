@@ -80,7 +80,7 @@ export default async function HealthCheckupPage() {
       <main>
         {/* Intro */}
         <section className="border-b border-border bg-surface-alt">
-          <div className="mx-auto max-w-6xl px-6 py-16 text-center">
+          <div className="mx-auto max-w-site px-6 py-16 text-center">
             {page.eyebrow && (
               <p className="text-sm font-semibold uppercase tracking-wide text-accent">
                 {page.eyebrow}
@@ -104,7 +104,7 @@ export default async function HealthCheckupPage() {
         </section>
 
         {/* Packages */}
-        <section className="mx-auto max-w-6xl px-6 py-16">
+        <section className="mx-auto max-w-site px-6 py-16">
           {packages.length === 0 ? (
             <p className="text-center text-muted">{t("packages.empty")}</p>
           ) : (
@@ -201,7 +201,7 @@ export default async function HealthCheckupPage() {
 
         {/* Why choose us */}
         {whyItems.length > 0 && (
-          <section className="mx-auto max-w-6xl px-6 py-16">
+          <section className="mx-auto max-w-site px-6 py-16">
             {page.why_heading && (
               <h2 className="text-center text-3xl font-bold">{page.why_heading}</h2>
             )}

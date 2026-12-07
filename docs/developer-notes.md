@@ -444,6 +444,8 @@ Feature Config.
   and Bangla footer tagline (Admin → Business Info).
 - **Photos.** Photos are static imports from `public/images/home/*.webp`, so `next/image` gives
   them blur placeholders and correct sizes.
+- **Page width.** Public pages use `max-w-site` (`app/globals.css`), whose side margins are half of
+  a fixed 72rem or 80rem page. Use it for any new full-width block so the edges line up.
 - **Doctor counts.** The public site deliberately shows no counted number of doctors (hero, quick
   links, doctor finder, chat); the only figure is the admin-typed stat ("100+ Doctors"). The hero
   picture comes first: left on a computer, on top on a phone (`order-first`).

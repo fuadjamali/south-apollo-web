@@ -55,7 +55,7 @@ export default async function SpecialtyPage({ params }) {
     <div className="min-h-screen bg-background text-foreground">
       <SiteHeader {...headerProps} />
 
-      <main className="mx-auto max-w-6xl px-6 py-10">
+      <main className="mx-auto max-w-site px-6 py-10">
         <Link href="/doctors" className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
           <IconArrowLeft size={16} aria-hidden="true" />
           {t("appointment.backToDoctors")}

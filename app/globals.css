@@ -394,3 +394,13 @@ html {
 .blog-rich-content em {
   font-style: italic;
 }
+
+/* The public site's page width. The side margins are half of what a fixed 72rem page (80rem on very
+   wide screens) would leave, so a large monitor gives the content more room. */
+@utility max-w-site {
+  max-width: calc(50% + 36rem);
+
+  @media (width >= 96rem) {
+    max-width: calc(50% + 40rem);
+  }
+}

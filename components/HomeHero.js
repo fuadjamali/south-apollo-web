@@ -1,6 +1,5 @@
 import {
   IconSearch,
-  IconStethoscope,
   IconPhone,
   IconPhoneCall,
   IconUserSearch,
@@ -12,7 +11,7 @@ import { Eyebrow } from "@/components/HomeSectionHead";
 import HomeHeroVideo from "@/components/HomeHeroVideo";
 import SectionPhoto from "@/components/SectionPhoto";
 import { sectionText } from "@/lib/homeContentShape";
-import { clinicNow, sessionsOn, localDigits } from "@/lib/visitingDays";
+import { localDigits } from "@/lib/visitingDays";
 import heroPoster from "@/public/images/home/hero-poster.webp";
 import callCentre from "@/public/images/home/call-centre-agent.webp";
 
@@ -47,9 +46,6 @@ export default function HomeHero({
   const photos = content.photos || {};
   const hidden = new Set(content.hiddenLinks);
   const num = (n) => localDigits(n, locale);
-  const now = clinicNow();
-  const doctorsToday = doctors.filter((d) => sessionsOn(d, now.date, now).length > 0).length;
-  const doctorNote = doctorsToday > 0 ? t("hero.doctorsToday") : t("hero.doctorsAll");
   const chips = problems
     .filter((p) => !p.emergency)
     .slice(0, 4)
@@ -99,17 +95,17 @@ export default function HomeHero({
   return (
     <div style={{ order: -1 }}>
       <section className="relative overflow-hidden bg-[radial-gradient(1200px_500px_at_85%_0%,#dcebff_0%,transparent_60%),linear-gradient(180deg,#f6f9ff,#ffffff)] pb-28 pt-5 dark:bg-[linear-gradient(180deg,var(--surface-alt),var(--background))] lg:pb-32 lg:pt-16">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:gap-14 2xl:max-w-7xl">
+        <div className="mx-auto grid max-w-site items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
           <div>
             <Eyebrow>{text("eyebrow")}</Eyebrow>
-            <h1 className="mt-4 text-[clamp(2.25rem,4.4vw,3.25rem)] font-extrabold leading-[1.12] tracking-tight">
+            <h1 className="mt-4 text-[clamp(2.25rem,4.4vw,3.25rem)] font-extrabold leading-[1.12] tracking-tight 2xl:text-[4rem]">
               {text("title1")}
               <br />
               <span className="text-primary">{text("title2")}</span>
               <br />
               {text("title3")}
             </h1>
-            <p className="mt-5 max-w-xl text-lg text-muted">
+            <p className="mt-5 max-w-xl text-lg text-muted 2xl:max-w-2xl 2xl:text-xl">
               {doctors.length > 0
                 ? // The website shows no doctor count; an older saved introduction may still ask for one.
                   text("lead", { doctors: "" })
@@ -124,7 +120,7 @@ export default function HomeHero({
                 action="/doctors"
                 method="get"
                 role="search"
-                className="mt-7 flex max-w-[560px] items-center gap-2 rounded-full border border-border bg-surface p-1.5 pl-5 shadow-[0_10px_30px_rgb(10_31_68/0.08)] focus-within:border-primary"
+                className="mt-7 flex max-w-[560px] items-center 2xl:max-w-2xl gap-2 rounded-full border border-border bg-surface p-1.5 pl-5 shadow-[0_10px_30px_rgb(10_31_68/0.08)] focus-within:border-primary"
               >
                 <IconSearch size={20} className="shrink-0 text-muted" aria-hidden="true" />
                 <input
@@ -168,7 +164,7 @@ export default function HomeHero({
             </dl>
           </div>
 
-          <div className="relative order-first h-[300px] sm:h-[440px] lg:h-[520px]">
+          <div className="relative order-first h-[300px] sm:h-[440px] lg:h-[520px] 2xl:h-[580px]">
             <div className="absolute inset-[0_0_50px_30px] overflow-hidden rounded-[28px] bg-surface-alt shadow-[0_30px_60px_rgb(10_31_68/0.18)] lg:inset-[0_0_70px_50px]">
               <SectionPhoto
                 src={photos.main}
@@ -176,7 +172,7 @@ export default function HomeHero({
                 alt={t("hero.videoAlt")}
                 preload
                 fetchPriority="high"
-                sizes="(min-width: 1280px) 560px, (min-width: 1024px) 45vw, 100vw"
+                sizes="(min-width: 1536px) 760px, (min-width: 1024px) 45vw, 100vw"
                 className="object-cover"
               />
               {content.film !== false && <HomeHeroVideo />}
@@ -190,17 +186,6 @@ export default function HomeHero({
                 className="object-cover object-[30%_center]"
               />
             </div>
-            {doctors.length > 0 && (
-              <div className="absolute right-0 top-3.5 flex items-center gap-3 rounded-2xl bg-surface px-4 py-3 text-[13px] shadow-[0_10px_30px_rgb(10_31_68/0.12)] lg:-right-2.5 lg:top-9">
-                <span className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400">
-                  <IconStethoscope size={22} aria-hidden="true" />
-                </span>
-                <span>
-                  <b className="block text-[15px]">{doctorNote}</b>
-                  <span className="text-muted">{t("hero.bookOnline")}</span>
-                </span>
-              </div>
-            )}
             {hotline && (
               <a
                 href={tel(hotline)}
@@ -220,7 +205,7 @@ export default function HomeHero({
       </section>
 
       {cols > 0 && (
-        <div className="relative z-[2] mx-auto -mt-[70px] max-w-6xl px-4 sm:px-6 2xl:max-w-7xl">
+        <div className="relative z-[2] mx-auto -mt-[70px] max-w-site px-4 sm:px-6">
           <div
             className={`grid grid-cols-2 gap-px overflow-hidden rounded-[22px] bg-border shadow-[0_20px_50px_rgb(10_31_68/0.12)] ${lgCols}`}
           >

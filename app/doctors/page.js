@@ -48,7 +48,7 @@ export default async function DoctorsPage({ searchParams }) {
 
       <main>
         {/* Only a small heading, so the search and the first doctors are on the first screen. */}
-        <section className="mx-auto max-w-6xl">
+        <section className="mx-auto max-w-site">
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-4 pt-3 md:px-6 md:pt-5">
             <h1 className="text-lg font-bold md:text-2xl">{t("doctors.heading")}</h1>
             {serial && (
@@ -59,7 +59,7 @@ export default async function DoctorsPage({ searchParams }) {
           </div>
         </section>
 
-        <section className={`mx-auto max-w-6xl ${listed ? "pb-4 md:pb-10" : "px-6 py-10"}`}>
+        <section className={`mx-auto max-w-site ${listed ? "pb-4 md:pb-10" : "px-6 py-10"}`}>
           {listed ? (
             <DoctorFinder
               {...toPublicDirectory(directory)}

@@ -162,14 +162,13 @@ export default async function Home({ searchParams }) {
   const isSidebarLayout = homeLayout.layoutName === "sidebar";
   const isFillWidth = homeLayout.contentWidth === "fill";
   // Fill (Home Page Layout → Fill browser width) is common to all three layouts. "Contained"
-  // (off) is every section's existing max-w-6xl, pixel-identical to how the page has always
-  // rendered — this toggle is additive, never a silent change to the current default look.
+  // (off) is the site's usual page width, max-w-site (app/globals.css).
   // "Fill" swaps that to max-w-none so the same sections stretch edge to edge on a wide monitor.
   // Deliberately NOT applied to sections with their own narrower reading-width choice regardless
   // of Fill — Contact Info and Send an Enquiry (a form/short info block, not a grid, has no
   // business spanning 1900px) and the text-only fallback inside ImageTextSection.js (About/
   // Vision/History with no image — a paragraph of body text, same reasoning).
-  const sectionMaxW = isFillWidth ? "max-w-none" : "max-w-6xl";
+  const sectionMaxW = isFillWidth ? "max-w-none" : "max-w-site";
   const filteredNav = buildSiteNav(navTree, { moduleStates, contactInfo, onHomePage: true });
 
   const params = await searchParams;

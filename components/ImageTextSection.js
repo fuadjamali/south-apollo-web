@@ -430,7 +430,7 @@ export default function ImageTextSection({
   id,
   data,
   sectionStyle,
-  maxW = "max-w-6xl",
+  maxW = "max-w-site",
   eyebrow,
   badge,
   tinted = false,

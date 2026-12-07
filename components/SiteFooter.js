@@ -95,7 +95,7 @@ export default async function SiteFooter({ onHomePage = false, noFloating = fals
         className="bg-navy pt-14 text-sm text-[#b9c7e3] lg:pt-[72px]"
         style={onHomePage ? { order: 999 } : undefined}
       >
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 2xl:max-w-7xl">
+        <div className="mx-auto max-w-site px-4 sm:px-6">
           <div className="mb-14 flex flex-wrap items-center justify-between gap-6 rounded-[24px] bg-[linear-gradient(135deg,var(--primary),#0a4fa8)] px-6 py-7 text-white sm:px-10 sm:py-9 lg:mb-16">
             <div>
               <h2 className="text-[26px] font-bold leading-tight">{footer.heading}</h2>
