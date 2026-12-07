@@ -13,8 +13,16 @@ that almost certainly represents more real work than its cluster's estimate show
 number here as a floor, not a precise record — useful for a rough sense of where the time went,
 not for billing to the hour.
 
-## 2026-12-07 (~30m) ⚠️
+## 2026-12-07 (~1h 10m) ⚠️
 
+- **14:35 – 14:44** — Instant booking: where JafzBiz allows it, a visitor books and gets a serial
+  at once; otherwise the same form sends a request. The button says which it will be, with an
+  Instant booking filter in Find a Doctor, "Call us" for sessions closed online, "On hold" on the
+  status page and JafzBiz's "are you a person" check when asked for. Merged with the newer work on
+  `main` and released to live. The build passed and all 35 tests; booking was tried in a browser
+  against a local stand-in only, because the JafzBiz test system refused the saved key. **After the
+  release** all 45 doctors on the live site were still request only, and no real instant booking had
+  been tried. The feature was built before these commits, so they badly understate its time.
 - **~13:23** — Search results and the body finder now keep the clinic's doctor order: a doctor
   with no Display order number comes after the numbered ones, not before. **Not visible in the
   commit:** checked the live site and JafzBiz end to end; added Bangla specialty names, fixed two
@@ -271,9 +279,8 @@ not for billing to the hour.
 | 2026-09-29 | 1h 00m | 33h 24m |
 | 2026-11-30 | 1h 32m | 34h 56m |
 | 2026-12-03 | 0h 30m | 35h 26m |
-| 2026-12-07 | 0h 30m | **35h 56m** |
+| 2026-12-07 | 1h 10m | **36h 36m** |
 
-**Running total: ~35h 56m** across 22 working days (2026-08-11 → 2026-12-07) — a floor, not a
-ceiling, per the caveats above. Not counted: work with no commit, including instant booking on the
-website (built on the `instant-booking` branch, not committed or released yet). Add a new dated
-entry per work session going forward; keep the newest at the top.
+**Running total: ~36h 36m** across 22 working days (2026-08-11 → 2026-12-07) — a floor, not a
+ceiling, per the caveats above. Not counted: work with no commit. Add a new dated entry per work
+session going forward; keep the newest at the top.
