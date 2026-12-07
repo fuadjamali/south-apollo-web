@@ -13,9 +13,9 @@ that almost certainly represents more real work than its cluster's estimate show
 number here as a floor, not a precise record — useful for a rough sense of where the time went,
 not for billing to the hour.
 
-## 2026-12-07 (~5h 58m) ⚠️
+## 2026-12-07 (~6h 21m) ⚠️
 
-- **20:16 – 21:08** — Two home page improvements, each released and checked live.
+- **20:16 – 21:31** — Home page improvements and a footer credit, released and checked live.
   - **Specialists section:** the words, departments and a "See all doctors" button are on the
     left. Four doctors are on the right, picked at random on each visit, from different departments
     where possible. On phones the doctors come between the words and the departments. All four
@@ -27,7 +27,13 @@ not for billing to the hour.
     - Size hints fixed: since the pages were widened, browsers had been downloading pictures 10–20%
       too small. Checked at phone, laptop, desktop and very wide sizes.
     - The three patient faces are already as large as the film allows.
-  - All 50 tests and the build passed.
+  - All 50 tests and the build passed for those two changes.
+  - **Footer:** "Powered by Bengal Intellect" shares a centred line with the copyright, separated
+    by a bar; on phones the two stack. The name opens a WhatsApp chat with +8801717541499. Space
+    was added below so the floating buttons don't cover the line on phones. All 50 tests passed;
+    the link is on the live site, not yet tapped on a real phone.
+  - **Blog picture:** drew `docs/blog/health-investment.jpg` (a clay savings pot) for the Bangla
+    health post, which has none. Still to upload in Admin → Blog.
   - Dr. Md. Amirul Islam has a cartoon picture in JafzBiz and can now appear among the random
     four. Upload a real photo, or remove the cartoon so the home page skips that doctor.
 
@@ -355,8 +361,8 @@ not for billing to the hour.
 | 2026-09-29 | 1h 00m | 33h 24m |
 | 2026-11-30 | 1h 32m | 34h 56m |
 | 2026-12-03 | 0h 30m | 35h 26m |
-| 2026-12-07 | 5h 58m | **41h 24m** |
+| 2026-12-07 | 6h 21m | **41h 47m** |
 
-**Running total: ~41h 24m** across 22 working days (2026-08-11 → 2026-12-07) — a floor, not a
+**Running total: ~41h 47m** across 22 working days (2026-08-11 → 2026-12-07) — a floor, not a
 ceiling, per the caveats above. Not counted: work with no commit. Add a new dated entry per work
 session going forward; keep the newest at the top.
