@@ -30,22 +30,29 @@
 
 /* Ocean Blue (default) — derived from the South Apollo logo: blue #0080ff, red #ea0000,
    near-black #101010. Primary/accent are nudged darker than the raw logo hues so white
-   button text and red link text on the light background both clear 4.5:1 contrast. */
+   button text and red link text on the light background both clear 4.5:1 contrast. A white
+   page with soft grey stripes (not pale blue on pale blue), so the photos and the blue and red
+   stand out. */
 :root {
-  --background: #f2f8ff;
-  --foreground: #101828;
+  --background: #ffffff;
+  --foreground: #14213d;
 
-  --primary: #006ad6;
-  --primary-hover: #0056b0;
+  --primary: #0062cc;
+  --primary-hover: #004fa6;
   --primary-foreground: #ffffff;
 
-  --accent: #d40000;
+  --accent: #d71920;
   --accent-foreground: #ffffff;
 
   --surface: #ffffff;
-  --surface-alt: #e5f1ff;
-  --border-color: #c5e0ff;
-  --text-muted: #4b5563;
+  --surface-alt: #f5f7fb;
+  --border-color: #e4e9f1;
+  --text-muted: #5b6475;
+
+  /* Deep navy for the home page's bold bands (top bar, numbers, Vision, footer). Not part of
+     the theme picker: the other palettes keep these, which read well under any of them. */
+  --navy: #0a1f44;
+  --navy-2: #12305f;
 }
 
 .dark {
@@ -63,6 +70,9 @@
   --surface-alt: #13263f;
   --border-color: #1f3a5c;
   --text-muted: #94a3b8;
+
+  --navy: #0b1a33;
+  --navy-2: #13294d;
 }
 
 /* Forest Green — matte finishing */
@@ -292,7 +302,9 @@
   --color-surface-alt: var(--surface-alt);
   --color-border: var(--border-color);
   --color-text-muted: var(--text-muted);
-  --font-sans: var(--font-geist-sans);
+  --color-navy: var(--navy);
+  --color-navy-2: var(--navy-2);
+  --font-sans: var(--font-jakarta), var(--font-bengali), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
@@ -317,22 +329,22 @@ body {
 body {
   background: var(--background);
   color: var(--foreground);
-  /* Arial has no Bengali glyphs, so Bengali characters fall through to Noto Sans Bengali
-     while Latin text and digits stay in Arial — works for mixed EN/BN strings too. */
-  font-family: Arial, Helvetica, var(--font-bengali), sans-serif;
+  /* Plus Jakarta Sans has no Bengali glyphs, so Bengali characters fall through to Noto Sans
+     Bengali while Latin text and digits stay in Jakarta — works for mixed EN/BN strings too. */
+  font-family: var(--font-jakarta), var(--font-bengali), system-ui, sans-serif;
 }
 
-/* Compensates for SiteHeader's sticky header (97px, 129px from `md`): without this, every #anchor jump
+/* Compensates for SiteHeader's sticky header (73px, 85px from `md`): without this, every #anchor jump
    (nav links, hero buttons, "View full ___" links) lands the target section exactly
    under the header, hiding its heading. */
 html {
-  scroll-padding-top: 97px;
+  scroll-padding-top: 73px;
   scroll-behavior: smooth;
 }
 
 @media (min-width: 48rem) {
   html {
-    scroll-padding-top: 129px;
+    scroll-padding-top: 85px;
   }
 }
 

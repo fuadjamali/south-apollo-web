@@ -17,14 +17,15 @@ const ICONS = {
   "ti-brand-youtube": IconBrandYoutube,
 };
 
-// Admin-editable at /admin/social — only platforms with a URL set are shown.
-export default async function SocialLinks() {
+// Admin-editable at /admin/social — only platforms with a URL set are shown. The footer shows
+// them as small square tiles.
+export default async function SocialLinks({ className = "mt-8 flex justify-center gap-5 text-gray-300", itemClassName = "hover:text-white" }) {
   const settings = await getSocialSettings();
   const social = getActiveSocialLinks(settings);
   if (!social.length) return null;
 
   return (
-    <div className="mt-8 flex justify-center gap-5 text-gray-300">
+    <div className={className}>
       {social.map((item) => {
         const Icon = ICONS[item.icon];
         return (
@@ -34,7 +35,7 @@ export default async function SocialLinks() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={item.label}
-            className="hover:text-white"
+            className={itemClassName}
           >
             <Icon size={20} stroke={1.75} />
           </a>

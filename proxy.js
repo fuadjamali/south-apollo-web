@@ -145,7 +145,8 @@ export async function proxy(request) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|site-unavailable|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    // Pictures and videos in public/ (the home hero's clinic film is /videos/hero-loop.mp4) skip the checks.
+    "/((?!_next/static|_next/image|favicon.ico|site-unavailable|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|mp4|webm)$).*)",
     // Every admin address, whatever it ends in. The line above leaves out addresses that look like pictures, and
     // "/admin/orders/5.png" is not a picture: it is the order page, which runs the order actions.
     "/admin/:path*",

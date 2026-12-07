@@ -1,58 +1,66 @@
+import { IconCheck } from "@tabler/icons-react";
+import HomeSectionHead from "@/components/HomeSectionHead";
 import { splitLines, discountPercent } from "@/lib/healthPackages";
+import { localDigits } from "@/lib/visitingDays";
 
-// Home-page teaser for the Health Check-up page: each package's picture, price and saving, and
-// how many tests it covers — the full test lists, awareness text and contacts stay on
-// /health-checkup, which every card links to.
-export default function HomeHealthPackagesSection({ heading, subheading, packages, t, sectionMaxW, style }) {
-  const price = (amount) => t("packages.price", { amount: amount.toLocaleString("en-US") });
+// Home-page teaser for the Health Check-up page: clean price cards — the price large, the old
+// price crossed out with the saving, the first few tests in plain words and the total count.
+// The full test lists, awareness text and contacts stay on /health-checkup, which every card
+// links to.
+export default function HomeHealthPackagesSection({ heading, subheading, packages, locale, t, sectionMaxW, style }) {
+  const taka = (amount) => `৳${localDigits(amount.toLocaleString("en-US"), locale)}`;
 
   return (
-    <section id="health-packages" className="bg-surface-alt py-20" style={style}>
-      <div className={`mx-auto ${sectionMaxW} px-6`}>
-        <h2 className="text-3xl font-bold">{heading}</h2>
-        {subheading && <p className="mt-2 text-muted">{subheading}</p>}
+    <section id="health-packages" className="py-16 lg:py-[88px]" style={style}>
+      <div className={`mx-auto ${sectionMaxW} px-4 sm:px-6`}>
+        <HomeSectionHead
+          eyebrow={t("homePackages.eyebrow")}
+          heading={heading}
+          lead={subheading}
+          linkHref="/health-checkup"
+          linkLabel={t("home.viewAllPackages")}
+        />
 
-        <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-[22px]">
           {packages.slice(0, 3).map((pkg) => {
             const percent = discountPercent(pkg);
-            const testCount = splitLines(pkg.tests).length;
+            const tests = splitLines(pkg.tests);
             return (
               <a
                 key={pkg.id}
                 href="/health-checkup"
-                className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-sm transition hover:shadow-md"
+                className="group flex flex-col rounded-[22px] border border-border bg-surface px-7 py-[30px] transition hover:border-primary hover:shadow-[0_20px_50px_rgb(0_98_204/0.12)]"
               >
-                {pkg.image && (
-                  <div className="relative">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={pkg.image} alt={pkg.name} loading="lazy" className="aspect-video w-full object-cover" />
-                    {percent !== null && (
-                      <span className="absolute right-3 top-3 rounded-full bg-accent px-3 py-1 text-sm font-bold text-accent-foreground shadow">
-                        {t("packages.save", { percent })}
-                      </span>
-                    )}
-                  </div>
+                <h3 className="text-[22px] font-bold leading-snug tracking-tight group-hover:text-primary">{pkg.name}</h3>
+                <p className="mt-4 text-[38px] font-extrabold leading-none tracking-tight">
+                  {taka(pkg.price)}{" "}
+                  <small className="text-base font-semibold tracking-normal text-muted">{t("homePackages.perPerson")}</small>
+                </p>
+                {percent !== null && (
+                  <p className="mt-2 text-sm text-muted">
+                    <s className="mr-2">{taka(pkg.previous_price)}</s>
+                    <span className="font-bold text-accent">{t("packages.save", { percent: localDigits(percent, locale) })}</span>
+                  </p>
                 )}
-                <div className="flex flex-1 flex-col p-5">
-                  <h3 className="text-lg font-bold group-hover:text-primary">{pkg.name}</h3>
-                  {testCount > 0 && <p className="mt-1 text-sm text-muted">{t("home.testsIncluded", { count: testCount })}</p>}
-                  <div className="mt-auto flex items-baseline gap-2 pt-4">
-                    <span className="text-2xl font-extrabold text-primary">{price(pkg.price)}</span>
-                    {percent !== null && <s className="text-sm text-muted">{price(pkg.previous_price)}</s>}
-                  </div>
-                </div>
+                {tests.length > 0 && (
+                  <ul className="mb-6 mt-5 grid flex-1 content-start gap-2.5 text-sm">
+                    {tests.slice(0, 5).map((test) => (
+                      <li key={test} className="flex gap-2.5">
+                        <IconCheck size={18} className="shrink-0 text-emerald-600" aria-hidden="true" />
+                        {test}
+                      </li>
+                    ))}
+                    <li className="font-semibold text-primary">
+                      {t("homePackages.testsInAll", { count: localDigits(tests.length, locale) })}
+                    </li>
+                  </ul>
+                )}
+                <span className="mt-auto block rounded-full border-[1.5px] border-primary py-3 text-center text-[15px] font-bold text-primary transition group-hover:bg-primary group-hover:text-primary-foreground">
+                  {t("homePackages.details")}
+                </span>
               </a>
             );
           })}
-        </div>
-
-        <div className="mt-10 text-center">
-          <a
-            href="/health-checkup"
-            className="rounded-full border border-border px-6 py-3 text-sm font-semibold hover:bg-background"
-          >
-            {t("home.viewAllPackages")}
-          </a>
         </div>
       </div>
     </section>

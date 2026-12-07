@@ -11,6 +11,7 @@ import CartIcon from "@/components/CartIcon";
 import SiteNavDropdown from "@/components/SiteNavDropdown";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { useT } from "@/components/LocaleContext";
+import { useHotline } from "@/components/HotlineContext";
 
 export default function SiteHeader({
   nav,
@@ -29,6 +30,7 @@ export default function SiteHeader({
   callNumber = "",
 }) {
   const t = useT();
+  const hotline = useHotline();
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileGroupOpen, setMobileGroupOpen] = useState(null);
   const navItems = nav || [];
@@ -40,7 +42,7 @@ export default function SiteHeader({
   const logo = (
     <>
       <Logo
-        className={`w-auto text-foreground ${compact ? "h-11" : "h-16 max-[359px]:h-12 md:h-[96px]"}`}
+        className={`w-auto text-foreground ${compact ? "h-11" : "h-12 max-[359px]:h-10 md:h-[60px]"}`}
         variant="theme"
         alt={businessName}
       />
@@ -49,9 +51,28 @@ export default function SiteHeader({
   );
 
   return (
-    // Above the floating buttons (z-20), so the open menu is not under them; the chat panel (z-30) stays on top.
-    <header className={`${compact ? "relative" : "sticky top-0"} z-[25] border-b border-border bg-background/80 backdrop-blur`}>
-      <nav className={`mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 sm:gap-6 sm:px-6 2xl:max-w-7xl ${compact ? "h-[60px] py-0" : "py-4"}`}>
+    <>
+    {/* Navy top bar: the hotline and the language switch, on every page except Find a Doctor's
+        compact header. It scrolls away; only the white header below stays at the top. */}
+    {!compact && (
+      <div className="bg-navy text-[13px] text-[#c9d6ee]">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-1.5 sm:px-6 2xl:max-w-7xl">
+          {hotline ? (
+            <a href={`tel:${hotline.replace(/[^\d+]/g, "")}`} className="flex items-center gap-1.5 hover:text-white">
+              <IconPhone size={14} aria-hidden="true" />
+              <span>{t("contact.hotline")}</span>
+              <b className="font-bold text-white">{hotline}</b>
+            </a>
+          ) : (
+            <span />
+          )}
+          <LanguageSwitcher tone="dark" className="inline-flex text-xs" />
+        </div>
+      </div>
+    )}
+    {/* Above the floating buttons (z-20), so the open menu is not under them; the chat panel (z-30) stays on top. */}
+    <header className={`${compact ? "relative" : "sticky top-0"} z-[25] border-b border-border bg-background/90 backdrop-blur-md`}>
+      <nav className={`mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 sm:gap-6 sm:px-6 2xl:max-w-7xl ${compact ? "h-[60px] py-0" : "py-3"}`}>
         {onHomePage ? (
           <button
             type="button"
@@ -69,7 +90,7 @@ export default function SiteHeader({
           </Link>
         )}
 
-        <div className="hidden items-center gap-5 text-sm font-medium xl:flex">
+        <div className="hidden items-center gap-6 text-[15px] font-semibold xl:flex">
           {navItems.map((item) =>
             item.children ? (
               <SiteNavDropdown key={item.label} label={item.label} items={item.children} />
@@ -77,7 +98,7 @@ export default function SiteHeader({
               <a
                 key={item.href}
                 href={item.href}
-                className="whitespace-nowrap rounded-full bg-accent px-4 py-1.5 text-accent-foreground hover:brightness-90"
+                className="whitespace-nowrap rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-accent-foreground shadow-[0_8px_20px_rgb(215_25_32/0.25)] hover:brightness-95"
               >
                 {item.label}
               </a>
@@ -90,7 +111,7 @@ export default function SiteHeader({
                 {item.label}
               </a>
             ) : (
-              <a key={item.href} href={item.href} className="whitespace-nowrap hover:text-accent">
+              <a key={item.href} href={item.href} className="whitespace-nowrap hover:text-primary">
                 {item.label}
               </a>
             )
@@ -100,7 +121,8 @@ export default function SiteHeader({
         <div className="flex items-center gap-2 sm:gap-3">
           {cartEnabled && <CartIcon />}
           {themesEnabled && <ColorThemeSwitcher className="hidden sm:inline-block" />}
-          <LanguageSwitcher className="hidden sm:inline-flex" />
+          {/* The top bar has the language switch on every page but Find a Doctor. */}
+          {compact && <LanguageSwitcher className="hidden sm:inline-flex" />}
           <ThemeToggle className="hidden sm:inline-block" />
           {membersEnabled && (
             <a
@@ -152,7 +174,7 @@ export default function SiteHeader({
         // The header stays on screen, so a menu longer than the screen scrolls inside itself.
         <div
           className={`border-t border-border bg-background xl:hidden ${
-            compact ? "" : "max-h-[calc(100dvh-98px)] overflow-y-auto overscroll-contain md:max-h-[calc(100dvh-130px)]"
+            compact ? "" : "max-h-[calc(100dvh-73px)] overflow-y-auto overscroll-contain md:max-h-[calc(100dvh-85px)]"
           }`}
         >
           <div className="flex flex-col gap-1 px-6 py-4 text-sm font-medium">
@@ -225,5 +247,6 @@ export default function SiteHeader({
         </div>
       )}
     </header>
+    </>
   );
 }

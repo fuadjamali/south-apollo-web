@@ -10,6 +10,7 @@ import {
   setHeroSlideOrder,
   toggleHeroSlideActive,
   updateHeroSettings,
+  updateHeroStyle,
 } from "@/lib/heroSlides";
 import { uploadImage, uploadVideo, deleteImage } from "@/lib/blob";
 import { requireAdmin } from "@/lib/adminAuth";
@@ -162,6 +163,14 @@ export async function toggleHeroSlideActiveAction(formData) {
 // from the per-slide form/actions above since it applies to the whole carousel box, not any one
 // slide. Stays on the same list page (app/admin/(protected)/hero/page.js) rather than a
 // standalone route since there's only one field.
+// Which top section the home page shows: the built-in clinic hero or the slides on this page.
+export async function updateHeroStyleAction(prevState, formData) {
+  await requireAdmin();
+  await updateHeroStyle(formData.get("style")?.toString());
+  refresh();
+  return { success: "Saved." };
+}
+
 export async function updateHeroSettingsAction(prevState, formData) {
   await requireAdmin();
   const heightPx = formData.get("heightPx")?.toString().trim();

@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { IconPhone, IconBrandWhatsapp, IconMapPin, IconMail, IconArrowRight } from "@tabler/icons-react";
 import Logo from "@/components/Logo";
 import SocialLinks from "@/components/SocialLinks";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
@@ -9,24 +11,31 @@ import { getSectionHeadings } from "@/lib/sectionHeadings";
 import { getSocialSettings, getWhatsappHref } from "@/lib/socialSettings";
 import { getBusinessInfo } from "@/lib/businessInfo";
 import { getAllLegalPages } from "@/lib/legalPages";
+import { getContactInfo, parsePhoneLines, phoneLabel, primaryPhoneNumber } from "@/lib/contactInfo";
 import { getModuleStates, isEnabled } from "@/lib/plan";
 
-// The site-wide closing footer (WhatsApp CTA, social links, copyright, published legal pages)
-// plus the floating WhatsApp button — both tied to Feature Config's "Footer" toggle — and the
-// back-to-top button. Shared by the home page and the other public pages so they stay identical.
+const tel = (number) => `tel:${number.replace(/[^\d+]/g, "")}`;
+
+// The site-wide closing footer plus the floating WhatsApp button — both tied to Feature Config's
+// "Footer" toggle — and the back-to-top button. Shared by the home page and the other public
+// pages so they stay identical.
 //
-// onHomePage: the home footer is the #contact jump target ("Get in touch"), so it's at least a
-// viewport tall — being the last element, it otherwise can't scroll far enough to sit under the
-// sticky header — and takes order 999 in home's flex column. Elsewhere it's a normal-height
-// footer.
+// A blue "need a doctor or a test?" band (the admin's Footer heading and subheading, with call,
+// WhatsApp and Find a Doctor buttons), then four columns: the clinic and its social links,
+// patient links, clinic links and contact details (Admin → Contact Us); links only appear for
+// sections that are switched on. Then the copyright and the published legal pages.
+//
+// onHomePage: the home footer is the #contact jump target ("Get in touch") and takes order 999
+// in home's flex column; its section links scroll the page instead of reloading it.
 export default async function SiteFooter({ onHomePage = false, noFloating = false }) {
   const { locale, t } = await getT();
-  const [moduleStates, headings, socialSettings, business, legalPages] = await Promise.all([
+  const [moduleStates, headings, socialSettings, business, legalPages, contactInfo] = await Promise.all([
     getModuleStates(),
     getSectionHeadings(locale),
     getSocialSettings(),
     getBusinessInfo(),
     getAllLegalPages(),
+    getContactInfo(locale),
   ]);
   // Back-to-top isn't part of the Footer toggle — it stays even with the footer switched off.
   // Where a list has buttons down its right edge (Find a Doctor), floating ones would cover them.
@@ -44,45 +53,145 @@ export default async function SiteFooter({ onHomePage = false, noFloating = fals
     socialSettings.footer_whatsapp_message || socialSettings.whatsapp_message
   );
   const publishedLegalPages = legalPages.filter((page) => page.enabled);
+  const hotline = primaryPhoneNumber(contactInfo.phone);
+  const on = (name) => isEnabled(name, moduleStates);
+  const home = onHomePage ? "" : "/";
+
+  const patientLinks = [
+    on("doctors") && { href: "/doctors", label: t("home.findDoctor") },
+    on("healthPackages") && { href: "/health-checkup", label: t("quick.checkup") },
+    on("branches") && { href: `${home}#branches`, label: t("footer.branches") },
+    on("reviews") && { href: "/leave-a-review", label: t("home.leaveReview") },
+  ].filter(Boolean);
+  const clinicLinks = [
+    on("about") && { href: `${home}#about`, label: t("footer.about") },
+    on("gallery") && { href: "/gallery", label: t("footer.gallery") },
+    on("blog") && { href: "/blog", label: t("footer.blog") },
+    on("newsEvents") && { href: "/news-events", label: t("footer.news") },
+    on("team") && { href: "/team", label: t("footer.team") },
+  ].filter(Boolean);
+
+  const linkColumn = (title, links) =>
+    links.length > 0 && (
+      <div>
+        <h3 className="mb-3.5 text-[15px] font-bold text-white">{title}</h3>
+        <ul className="grid gap-2.5">
+          {links.map((link) => (
+            <li key={link.href}>
+              <a href={link.href} className="hover:text-white">
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
 
   return (
     <>
       <footer
         id={onHomePage ? "contact" : undefined}
-        className={`flex flex-col items-center justify-center bg-gray-900 py-16 text-center text-white dark:bg-black ${
-          onHomePage ? "min-h-[calc(100vh-97px)] md:min-h-[calc(100vh-129px)]" : ""
-        }`}
+        className="bg-navy pt-14 text-sm text-[#b9c7e3] lg:pt-[72px]"
         style={onHomePage ? { order: 999 } : undefined}
       >
-        <h2 className="text-2xl font-bold">{footer.heading}</h2>
-        <p className="mt-2 text-gray-300">{footer.subheading}</p>
-        {whatsappHref && (
-          <a
-            href={whatsappHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-gray-900 hover:bg-gray-200"
-          >
-            {t("common.chatOnWhatsapp")}
-          </a>
-        )}
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 2xl:max-w-7xl">
+          <div className="mb-14 flex flex-wrap items-center justify-between gap-6 rounded-[24px] bg-[linear-gradient(135deg,var(--primary),#0a4fa8)] px-6 py-7 text-white sm:px-10 sm:py-9 lg:mb-16">
+            <div>
+              <h2 className="text-[26px] font-bold leading-tight">{footer.heading}</h2>
+              {footer.subheading && <p className="mt-1 text-[#d8e6ff]">{footer.subheading}</p>}
+            </div>
+            <div className="flex flex-wrap gap-3">
+              {hotline && (
+                <a
+                  href={tel(hotline)}
+                  className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-[15px] font-bold text-navy hover:bg-white/90"
+                >
+                  <IconPhone size={18} aria-hidden="true" />
+                  {hotline}
+                </a>
+              )}
+              {whatsappHref && (
+                <a
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-white/70 px-6 py-3 text-[15px] font-bold text-white hover:bg-white/10"
+                >
+                  <IconBrandWhatsapp size={18} aria-hidden="true" />
+                  {t("common.chatOnWhatsapp")}
+                </a>
+              )}
+              {on("doctors") && (
+                <Link
+                  href="/doctors"
+                  className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-[15px] font-bold text-accent-foreground shadow-[0_8px_20px_rgb(215_25_32/0.3)] hover:brightness-95"
+                >
+                  {t("footer.ctaBook")}
+                  <IconArrowRight size={18} aria-hidden="true" />
+                </Link>
+              )}
+            </div>
+          </div>
 
-        <SocialLinks />
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 pb-12 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr] lg:gap-10">
+            <div className="col-span-2 lg:col-span-1">
+              <Logo className="mb-4 h-12 w-auto" variant="dark" alt={business.name} />
+              {business.tagline && <p className="max-w-xs">{business.tagline}</p>}
+              <SocialLinks
+                className="mt-5 flex gap-2.5"
+                itemClassName="grid h-[38px] w-[38px] place-items-center rounded-[10px] bg-white/10 text-white hover:bg-white/20"
+              />
+            </div>
+            {linkColumn(t("footer.patients"), patientLinks)}
+            {linkColumn(t("footer.clinic"), clinicLinks)}
+            <div className="col-span-2 lg:col-span-1">
+              <h3 className="mb-3.5 text-[15px] font-bold text-white">{t("footer.contact")}</h3>
+              <ul className="grid gap-2.5">
+                {contactInfo.address && (
+                  <li className="flex gap-2.5">
+                    <IconMapPin size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+                    <span>{contactInfo.address}</span>
+                  </li>
+                )}
+                {parsePhoneLines(contactInfo.phone).map((line, i) => (
+                  <li key={i} className="flex gap-2.5">
+                    <IconPhone size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+                    <span className="flex flex-wrap gap-x-2 gap-y-1">
+                      {line.label && <span className="text-white">{phoneLabel(line.label, t)}:</span>}
+                      {line.numbers.map((number) => (
+                        <a key={number} href={tel(number)} className="hover:text-white">
+                          {number}
+                        </a>
+                      ))}
+                    </span>
+                  </li>
+                ))}
+                {contactInfo.email && (
+                  <li className="flex gap-2.5">
+                    <IconMail size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+                    <a href={`mailto:${contactInfo.email}`} className="break-all hover:text-white">
+                      {contactInfo.email}
+                    </a>
+                  </li>
+                )}
+              </ul>
+            </div>
+          </div>
 
-        <p className="mt-10 flex items-center justify-center gap-2 text-xs text-gray-400">
-          <Logo className="h-4 w-4" variant="dark" />
-          {t("footer.copyright", { year: new Date().getFullYear(), name: business.name })}
-        </p>
-        {/* Only pages an admin has actually published at /admin/legal get linked. */}
-        {publishedLegalPages.length > 0 && (
-          <p className="mt-2 flex items-center justify-center gap-3 text-xs text-gray-400">
-            {publishedLegalPages.map((page) => (
-              <a key={page.slug} href={`/${page.slug}`} className="hover:text-white">
-                {page.title}
-              </a>
-            ))}
-          </p>
-        )}
+          <div className="flex flex-wrap justify-between gap-x-4 gap-y-2 border-t border-white/10 py-5 text-[13px]">
+            <span>{t("footer.copyright", { year: new Date().getFullYear(), name: business.name })}</span>
+            {/* Only pages an admin has actually published at /admin/legal get linked. */}
+            {publishedLegalPages.length > 0 && (
+              <span className="flex flex-wrap gap-4">
+                {publishedLegalPages.map((page) => (
+                  <a key={page.slug} href={`/${page.slug}`} className="hover:text-white">
+                    {page.title}
+                  </a>
+                ))}
+              </span>
+            )}
+          </div>
+        </div>
       </footer>
 
       <div className={floating}>

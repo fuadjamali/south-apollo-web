@@ -1,5 +1,6 @@
-import { IconSearch, IconArrowRight, IconStethoscope } from "@tabler/icons-react";
-import HomeFeaturedDoctors from "@/components/HomeFeaturedDoctors";
+import Link from "next/link";
+import HomeSectionHead from "@/components/HomeSectionHead";
+import { clinicNow, nextVisit, dayLabel, hoursText, localDigits } from "@/lib/visitingDays";
 
 function pick(row, field, locale) {
   const en = row[`${field}_en`];
@@ -7,94 +8,113 @@ function pick(row, field, locale) {
   return locale === "bn" ? bn || en : en || bn;
 }
 
-// Home-page teaser for the Find a Doctor page (/doctors): a search box that goes straight to
-// results, a few one-tap common problems, and a handful of doctors — enough to show what's there
-// and send the visitor on, not a second copy of the directory.
-export default function HomeDoctorsSection({ heading, subheading, doctors, finderProblems, departmentCount, locale, t, sectionMaxW, style }) {
-  // The first few of the clinic's body finder problems, in the page's language (each leads to a doctor). Warning
-  // signs are left to the full page, which shows the emergency notice with them.
-  const problems = finderProblems
-    .filter((p) => !p.emergency)
-    .slice(0, 6)
-    .map((p) => ({ id: p.id, label: pick(p, "name", locale) }));
-  // Lean payload for the client component — it only needs enough to render a photo card, not
-  // the full doctor record (schedule, room, fee, keywords, ...).
-  const photoCandidates = doctors
-    .filter((d) => d.photo)
-    .map((d) => ({
-      id: d.id,
-      name_en: d.name_en,
-      name_bn: d.name_bn,
-      specialty_id: d.specialty_id,
-      specialty_en: d.specialty_en,
-      specialty_bn: d.specialty_bn,
-      photo: d.photo,
-      page_url: d.page_url,
-    }));
+const initials = (name) =>
+  name
+    .replace(/^(prof\.?|dr\.?|assoc\.?|asst\.?)\s+/gi, "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase();
+
+// Home-page teaser for the Find a Doctor page (/doctors): four doctors as portrait cards (photo,
+// specialty, next visit, a green "Today" badge when they're in today) and the busiest departments
+// as chips. The search box is in the hero above, so it isn't repeated here.
+export default function HomeDoctorsSection({ heading, subheading, doctors, specialties, locale, t, sectionMaxW, style }) {
+  const now = clinicNow();
+  // Admin order (JafzBiz), doctors with a photo first so the row looks complete.
+  const featured = [...doctors.filter((d) => d.photo), ...doctors.filter((d) => !d.photo)].slice(0, 4);
+  const departments = specialties
+    .filter((s) => s.doctor_count > 0)
+    .sort((a, b) => b.doctor_count - a.doctor_count);
+  const chips = departments.slice(0, 11);
+  const more = departments.length - chips.length;
 
   return (
-    <section id="find-doctor" className="py-20" style={style}>
-      <div className={`mx-auto ${sectionMaxW} px-6`}>
-        <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
-          <div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
-              <IconStethoscope size={16} aria-hidden="true" />
-              {t("home.doctorsSummary", { doctors: doctors.length, departments: departmentCount })}
-            </p>
-            <h2 className="mt-4 text-3xl font-bold">{heading}</h2>
-            {subheading && <p className="mt-2 text-muted">{subheading}</p>}
+    <section id="find-doctor" className="bg-surface-alt py-16 lg:py-[88px]" style={style}>
+      <div className={`mx-auto ${sectionMaxW} px-4 sm:px-6`}>
+        <HomeSectionHead
+          eyebrow={t("homeDoctors.eyebrow")}
+          heading={heading}
+          lead={subheading}
+          linkHref="/doctors"
+          linkLabel={t("homeDoctors.seeAll", { count: localDigits(doctors.length, locale) })}
+        />
 
-            <form action="/doctors" method="get" className="mt-6 flex gap-2" role="search">
-              <div className="relative min-w-0 flex-1">
-                <IconSearch
-                  size={20}
-                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted"
-                  aria-hidden="true"
-                />
-                <input
-                  type="search"
-                  name="q"
-                  aria-label={t("doctors.searchLabel")}
-                  placeholder={t("home.doctorsSearchPlaceholder")}
-                  className="w-full rounded-full border border-border bg-surface py-3 pl-12 pr-4 text-base shadow-sm placeholder:text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-                />
-              </div>
-              <button
-                type="submit"
-                className="shrink-0 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
+        <ul className="grid grid-cols-2 gap-3.5 lg:grid-cols-4 lg:gap-[22px]">
+          {featured.map((doctor) => {
+            const name = pick(doctor, "name", locale);
+            const visit = nextVisit(doctor, now);
+            const today = visit?.date === now.date;
+            return (
+              <li key={doctor.id}>
+                <a
+                  href={doctor.page_url}
+                  className="group flex h-full flex-col overflow-hidden rounded-[18px] border border-border bg-surface transition hover:-translate-y-1 hover:shadow-[0_10px_30px_rgb(10_31_68/0.08)]"
+                >
+                  <div className="relative aspect-[4/5] bg-[linear-gradient(180deg,#e9f1fd,#dce8f9)] dark:bg-none dark:bg-surface-alt">
+                    {doctor.photo ? (
+                      // JafzBiz picture (any host) — plain <img>, same reasoning as the doctor finder.
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={doctor.photo}
+                        alt={name}
+                        loading="lazy"
+                        className="h-full w-full object-cover object-top"
+                      />
+                    ) : (
+                      <span className="grid h-full w-full place-items-center text-4xl font-extrabold text-primary/60" aria-hidden="true">
+                        {initials(doctor.name_en || name)}
+                      </span>
+                    )}
+                    {today && (
+                      <span className="absolute left-3 top-3 rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-bold text-white">
+                        {dayLabel(now.date, now, locale)}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-1 flex-col p-3 sm:px-[18px] sm:pb-[18px] sm:pt-4">
+                    <h3 className="text-sm font-bold leading-snug group-hover:text-primary sm:text-base">{name}</h3>
+                    <p className="text-[13px] font-semibold text-primary">{pick(doctor, "specialty", locale)}</p>
+                    {visit && (
+                      <p className="mt-1.5 text-[13px] text-muted">
+                        {dayLabel(visit.date, now, locale)} · {hoursText(visit.sessions, locale)}
+                      </p>
+                    )}
+                    <span className="mt-auto block pt-3.5">
+                      <span className="block rounded-full bg-accent py-2.5 text-center text-sm font-bold text-accent-foreground group-hover:brightness-95">
+                        {doctor.book_url ? t("homeDoctors.book") : t("homeDoctors.view")}
+                      </span>
+                    </span>
+                  </div>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+
+        {chips.length > 0 && (
+          <div className="mt-8 flex flex-wrap gap-2.5">
+            {chips.map((s) => (
+              <a
+                key={s.id}
+                href={`/specialties/${s.slug}`}
+                className="rounded-full border border-border bg-surface px-4 py-2 text-sm font-semibold hover:border-primary hover:text-primary"
               >
-                {t("home.doctorsSearch")}
-              </button>
-            </form>
-
-            {problems.length > 0 && (
-              <div className="mt-5 flex flex-wrap items-center gap-2">
-                <span className="text-sm text-muted">{t("home.doctorsCommon")}</span>
-                {problems.map((p) => (
-                  <a
-                    key={p.id}
-                    href={`/doctors?problem=${encodeURIComponent(p.id)}`}
-                    className="rounded-full border border-border bg-surface px-3 py-1 text-sm font-medium hover:border-primary hover:text-primary"
-                  >
-                    {p.label}
-                  </a>
-                ))}
-              </div>
+                {pick(s, "name", locale)}
+              </a>
+            ))}
+            {more > 0 && (
+              <Link
+                href="/doctors"
+                className="rounded-full border border-border bg-surface px-4 py-2 text-sm font-semibold text-primary hover:border-primary"
+              >
+                {t("homeDoctors.more", { count: localDigits(more, locale) })}
+              </Link>
             )}
-
-            <a
-              href="/doctors"
-              className="mt-8 inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-accent-foreground hover:brightness-90"
-            >
-              {t("home.findDoctor")}
-              <IconArrowRight size={16} aria-hidden="true" />
-            </a>
           </div>
-
-          {photoCandidates.length > 0 && (
-            <HomeFeaturedDoctors candidates={photoCandidates} locale={locale} />
-          )}
-        </div>
+        )}
       </div>
     </section>
   );

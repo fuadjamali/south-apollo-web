@@ -1,19 +1,23 @@
-import { Geist, Geist_Mono, Noto_Sans_Bengali } from "next/font/google";
+import { Geist_Mono, Noto_Sans_Bengali, Plus_Jakarta_Sans } from "next/font/google";
 import SessionProviderWrapper from "@/components/SessionProviderWrapper";
 import ThemeScript from "@/components/ThemeScript";
 import { CartProvider } from "@/components/CartContext";
 import { BusinessNameProvider } from "@/components/BusinessNameContext";
 import { LogoProvider } from "@/components/LogoContext";
 import { LocaleProvider } from "@/components/LocaleContext";
+import { HotlineProvider } from "@/components/HotlineContext";
 import { getBusinessInfo } from "@/lib/businessInfo";
 import { getBranding } from "@/lib/branding";
 import { getRootAlert } from "@/lib/rootAlert";
+import { getContactInfo, primaryPhoneNumber } from "@/lib/contactInfo";
 import { getLocale } from "@/lib/i18n/server";
 import { getModuleStates, isEnabled } from "@/lib/plan";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// The site's typeface (globals.css): a rounded, friendly sans that reads well at large heading
+// sizes. One variable font file covers every weight.
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
 });
 
@@ -24,7 +28,7 @@ const geistMono = Geist_Mono({
 
 // Only the Bengali subset, not preloaded: its @font-face is limited to the Bengali Unicode
 // range, so English-only visitors never download it — the browser fetches it the first time
-// Bengali text actually renders (globals.css puts it after Arial in the body font stack).
+// Bengali text actually renders (globals.css puts it after Plus Jakarta Sans in the font stack).
 const notoBengali = Noto_Sans_Bengali({
   variable: "--font-bengali",
   subsets: ["bengali"],
@@ -55,17 +59,18 @@ export async function generateMetadata() {
 
 export default async function RootLayout({ children }) {
   const locale = await getLocale();
-  const [business, branding, rootAlert, moduleStates] = await Promise.all([
+  const [business, branding, rootAlert, moduleStates, contactInfo] = await Promise.all([
     getBusinessInfo(),
     getBranding(),
     getRootAlert(locale),
     getModuleStates(),
+    getContactInfo(locale),
   ]);
 
   return (
     <html
       lang={locale}
-      className={`${geistSans.variable} ${geistMono.variable} ${notoBengali.variable} h-full antialiased`}
+      className={`${jakarta.variable} ${geistMono.variable} ${notoBengali.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
@@ -80,9 +85,11 @@ export default async function RootLayout({ children }) {
         <LocaleProvider locale={locale}>
           <BusinessNameProvider name={business.name}>
             <LogoProvider logoUrl={branding.logo_url} logoDarkUrl={branding.logo_dark_url}>
-              <SessionProviderWrapper>
-                <CartProvider>{children}</CartProvider>
-              </SessionProviderWrapper>
+              <HotlineProvider number={primaryPhoneNumber(contactInfo.phone)}>
+                <SessionProviderWrapper>
+                  <CartProvider>{children}</CartProvider>
+                </SessionProviderWrapper>
+              </HotlineProvider>
             </LogoProvider>
           </BusinessNameProvider>
         </LocaleProvider>

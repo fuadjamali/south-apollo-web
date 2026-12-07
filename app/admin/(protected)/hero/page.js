@@ -3,6 +3,7 @@ import { deleteHeroSlideAction, reorderHeroSlidesAction, toggleHeroSlideActiveAc
 import DeleteButton from "@/components/DeleteButton";
 import NavReorderableList from "@/components/NavReorderableList";
 import HeroHeightForm from "@/components/HeroHeightForm";
+import HeroStyleForm from "@/components/HeroStyleForm";
 import { IconPhoto, IconVideo } from "@tabler/icons-react";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +29,10 @@ export default async function AdminHeroPage() {
           >
             Add slide
           </a>
+        </div>
+
+        <div className="mt-6">
+          <HeroStyleForm style={heroSettings.style} />
         </div>
 
         <div className="mt-6">

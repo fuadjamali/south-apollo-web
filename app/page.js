@@ -20,7 +20,7 @@ import MemberCard from "@/components/MemberCard";
 import siteConfig from "@/config/site";
 import { buildLocalBusinessJsonLd } from "@/lib/structuredData";
 import { getProducts, getProductCategories } from "@/lib/products";
-import { getContactInfo, parsePhoneLines, phoneLabel } from "@/lib/contactInfo";
+import { getContactInfo, parsePhoneLines, phoneLabel, primaryPhoneNumber } from "@/lib/contactInfo";
 import { getSocialSettings, getWhatsappHref } from "@/lib/socialSettings";
 import { getBusinessInfo } from "@/lib/businessInfo";
 import { getActiveHeroSlides, getHeroSettings } from "@/lib/heroSlides";
@@ -55,6 +55,11 @@ import { getActivePackages } from "@/lib/healthPackages";
 import HomeDoctorsSection from "@/components/HomeDoctorsSection";
 import HomeHealthPackagesSection from "@/components/HomeHealthPackagesSection";
 import HomeBranchesSection from "@/components/HomeBranchesSection";
+import HomeHero from "@/components/HomeHero";
+import HomeServices from "@/components/HomeServices";
+import HomeWhyUs from "@/components/HomeWhyUs";
+import HomePeople from "@/components/HomePeople";
+import HomeVisionCard from "@/components/HomeVisionCard";
 import { getActiveBranches } from "@/lib/branches";
 
 // ISR: cached for up to an hour, but /admin/products' Server Actions call revalidatePath("/")
@@ -213,6 +218,9 @@ export default async function Home({ searchParams }) {
   ]);
 
   const { doctors: homeDoctors, specialties: doctorSpecialties } = doctorDirectory;
+  const departmentCount = doctorSpecialties.filter((s) => s.doctor_count > 0).length;
+  // Admin → Hero → "Home page top section": the built-in clinic hero (default) or the slides.
+  const heroStyle = heroSettings?.style === "slides" ? "slides" : "clinic";
 
   const footerWhatsappHref = getWhatsappHref(
     socialSettings,
@@ -401,7 +409,20 @@ export default async function Home({ searchParams }) {
           lives in Postgres, editable at /admin/hero). One slide = no carousel chrome, behaves
           exactly like the original single hero; two or more play as a sliding carousel — see
           components/HeroCarousel.js. */}
-      {isEnabled("hero", moduleStates) && heroSlides.length > 0 && (
+      {isEnabled("hero", moduleStates) && heroStyle === "clinic" && (
+        <HomeHero
+          t={t}
+          locale={locale}
+          doctors={isEnabled("doctors", moduleStates) ? homeDoctors : []}
+          departmentCount={departmentCount}
+          branchCount={branchItems.length}
+          problems={doctorDirectory.finder.problems}
+          hotline={primaryPhoneNumber(contactInfo.phone)}
+          whatsappHref={getWhatsappHref(socialSettings, socialSettings.whatsapp_message)}
+          packagesFrom={healthPackageItems.length ? Math.min(...healthPackageItems.map((p) => p.price)) : 0}
+        />
+      )}
+      {isEnabled("hero", moduleStates) && heroStyle === "slides" && heroSlides.length > 0 && (
         <HeroCarousel slides={heroSlides} sectionMaxW={sectionMaxW} heightPx={heroSettings?.height_px} />
       )}
 
@@ -434,17 +455,39 @@ export default async function Home({ searchParams }) {
 
       <div className={showAside ? "flex min-w-0 flex-col" : "contents"}>
 
-      {/* COMPONENT: stats (optional — live from Postgres, editable at /admin/stats) */}
+      {/* COMPONENT: services (optional — the Diagnostics photo tiles; built-in text and the
+          clinic's own photos, switchable in Feature Config) */}
+      {isEnabled("services", moduleStates) && (
+        <HomeServices
+          t={t}
+          galleryEnabled={isEnabled("gallery", moduleStates)}
+          sectionMaxW={sectionMaxW}
+          style={{ order: sectionOrder.services }}
+        />
+      )}
+
+      {/* COMPONENT: stats (optional — live from Postgres, editable at /admin/stats). A deep navy
+          band; a trailing "+" on a value is picked out in red. */}
       {statsEnabled && statItems.length > 0 && (
-        <section className="border-y border-border py-10" style={{ order: sectionOrder.stats }}>
-          <div className={`mx-auto grid ${sectionMaxW} grid-cols-2 gap-8 px-6 text-center sm:grid-cols-4`}>
+        <section
+          className="relative overflow-hidden bg-[linear-gradient(135deg,var(--navy),var(--navy-2))] py-14 text-white lg:py-16"
+          style={{ order: sectionOrder.stats }}
+        >
+          <span
+            className="pointer-events-none absolute -right-[120px] -top-[120px] h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle,rgb(0_98_204/0.45),transparent_70%)]"
+            aria-hidden="true"
+          />
+          <dl className={`relative mx-auto grid ${sectionMaxW} grid-cols-2 gap-6 px-4 sm:px-6 lg:grid-cols-4`}>
             {statItems.map((stat) => (
-              <div key={stat.id}>
-                <p className="text-3xl font-extrabold">{stat.value}</p>
-                <p className="mt-1 text-sm text-muted">{stat.label}</p>
+              <div key={stat.id} className="flex flex-col-reverse">
+                <dt className="text-[#b9c7e3]">{stat.label}</dt>
+                <dd className="text-[38px] font-extrabold leading-tight tracking-tight lg:text-5xl">
+                  {stat.value.replace(/\+$/, "")}
+                  {stat.value.endsWith("+") && <span className="text-[#ff5a5f]">+</span>}
+                </dd>
               </div>
             ))}
-          </div>
+          </dl>
         </section>
       )}
 
@@ -455,8 +498,7 @@ export default async function Home({ searchParams }) {
           heading={doctorsHeading?.heading}
           subheading={doctorsHeading?.subheading}
           doctors={homeDoctors}
-          finderProblems={doctorDirectory.finder.problems}
-          departmentCount={doctorSpecialties.filter((s) => s.doctor_count > 0).length}
+          specialties={doctorSpecialties}
           locale={locale}
           t={t}
           sectionMaxW={sectionMaxW}
@@ -470,10 +512,21 @@ export default async function Home({ searchParams }) {
           heading={healthPackagesHeading?.heading}
           subheading={healthPackagesHeading?.subheading}
           packages={healthPackageItems}
+          locale={locale}
           t={t}
           sectionMaxW={sectionMaxW}
           style={{ order: sectionOrder.healthPackages }}
         />
+      )}
+
+      {/* COMPONENT: why-us (optional — two photos and four reasons; built-in, Feature Config) */}
+      {isEnabled("whyUs", moduleStates) && (
+        <HomeWhyUs t={t} sectionMaxW={sectionMaxW} style={{ order: sectionOrder.whyUs }} />
+      )}
+
+      {/* COMPONENT: people (optional — patients' faces and the team photo; built-in, Feature Config) */}
+      {isEnabled("people", moduleStates) && (
+        <HomePeople t={t} sectionMaxW={sectionMaxW} style={{ order: sectionOrder.people }} />
       )}
 
       {/* COMPONENT: trusted-by (optional — live from Postgres, editable at /admin/partners;
@@ -536,7 +589,7 @@ export default async function Home({ searchParams }) {
           className={`mx-auto ${sectionMaxW} px-6 py-20`}
           style={{ order: sectionOrder.howItWorks }}
         >
-          <h2 className="text-center text-3xl font-bold">{howItWorks.heading}</h2>
+          <h2 className="text-center text-[clamp(1.75rem,3.4vw,2.5rem)] font-extrabold tracking-tight">{howItWorks.heading}</h2>
           <p className="mt-2 text-center text-muted">{howItWorks.subheading}</p>
 
           <div className="mt-10 grid gap-8 sm:grid-cols-3">
@@ -571,7 +624,7 @@ export default async function Home({ searchParams }) {
         className={`mx-auto ${sectionMaxW} px-6 py-20`}
         style={{ order: sectionOrder.products }}
       >
-        <h2 className="text-3xl font-bold">{products.heading}</h2>
+        <h2 className="text-[clamp(1.75rem,3.4vw,2.5rem)] font-extrabold tracking-tight">{products.heading}</h2>
         <p className="mt-2 text-muted">{products.subheading}</p>
 
         {productCategories.length > 0 && (
@@ -628,7 +681,7 @@ export default async function Home({ searchParams }) {
           style={{ order: sectionOrder.plans }}
         >
           <div className={`mx-auto ${sectionMaxW} px-6`}>
-            <h2 className="text-center text-3xl font-bold">{plans.heading}</h2>
+            <h2 className="text-center text-[clamp(1.75rem,3.4vw,2.5rem)] font-extrabold tracking-tight">{plans.heading}</h2>
             <p className="mt-2 text-center text-muted">{plans.subheading}</p>
 
             <div className="mt-10 grid gap-6 lg:grid-cols-3">
@@ -714,7 +767,7 @@ export default async function Home({ searchParams }) {
           style={{ order: sectionOrder.portfolio }}
         >
           <div className={`mx-auto ${sectionMaxW} px-6`}>
-            <h2 className="text-3xl font-bold">{portfolio.heading}</h2>
+            <h2 className="text-[clamp(1.75rem,3.4vw,2.5rem)] font-extrabold tracking-tight">{portfolio.heading}</h2>
             <p className="mt-2 text-muted">{portfolio.subheading}</p>
 
             <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -753,7 +806,7 @@ export default async function Home({ searchParams }) {
           className={`mx-auto w-full min-w-0 ${sectionMaxW} px-6 py-20`}
           style={{ order: sectionOrder.gallery }}
         >
-          <h2 className="text-3xl font-bold">{gallery.heading}</h2>
+          <h2 className="text-[clamp(1.75rem,3.4vw,2.5rem)] font-extrabold tracking-tight">{gallery.heading}</h2>
           <p className="mt-2 text-muted">{gallery.subheading}</p>
 
           <div className="mt-10">
@@ -783,7 +836,7 @@ export default async function Home({ searchParams }) {
           className={`mx-auto ${sectionMaxW} px-6 py-20`}
           style={{ order: sectionOrder.reviews }}
         >
-          <h2 className="text-center text-3xl font-bold">{reviews.heading}</h2>
+          <h2 className="text-center text-[clamp(1.75rem,3.4vw,2.5rem)] font-extrabold tracking-tight">{reviews.heading}</h2>
           <div className="mt-10 grid gap-6 sm:grid-cols-3">
             {reviewItems.map((platform) => (
               <a
@@ -866,7 +919,7 @@ export default async function Home({ searchParams }) {
           style={{ order: sectionOrder.blog }}
         >
           <div className={`mx-auto ${sectionMaxW} px-6`}>
-            <h2 className="text-3xl font-bold">{blog.heading}</h2>
+            <h2 className="text-[clamp(1.75rem,3.4vw,2.5rem)] font-extrabold tracking-tight">{blog.heading}</h2>
             <p className="mt-2 text-muted">{blog.subheading}</p>
 
             <div className="mt-10 grid gap-8 sm:grid-cols-3">
@@ -921,7 +974,7 @@ export default async function Home({ searchParams }) {
         recentNewsEvents.length > 0 && (
         <section id="news-events" className="py-20" style={{ order: sectionOrder.newsEvents }}>
           <div className={`mx-auto ${sectionMaxW} px-6`}>
-            <h2 className="text-3xl font-bold">{newsEvents.heading}</h2>
+            <h2 className="text-[clamp(1.75rem,3.4vw,2.5rem)] font-extrabold tracking-tight">{newsEvents.heading}</h2>
             <p className="mt-2 text-muted">{newsEvents.subheading}</p>
 
             <div className="mt-10 grid gap-8 sm:grid-cols-3">
@@ -1004,14 +1057,13 @@ export default async function Home({ searchParams }) {
           once an admin has written a body — a client who switches the module on before filling
           it in gets nothing rather than an empty heading. */}
       {isEnabled("visionMission", moduleStates) && visionMissionInfo?.body && (
-        <ImageTextSection
+        <HomeVisionCard
           id="vision-mission"
           data={visionMissionInfo}
-          sectionStyle={{ order: sectionOrder.visionMission }}
-          maxW={sectionMaxW}
           eyebrow={t("home.visionEyebrow")}
-          badge={t("home.visionBadge")}
-          tinted
+          t={t}
+          sectionMaxW={sectionMaxW}
+          style={{ order: sectionOrder.visionMission }}
         />
       )}
 
@@ -1037,7 +1089,7 @@ export default async function Home({ searchParams }) {
       {isEnabled("team", moduleStates) && teamGroups.length > 0 && (
         <section id="team" className="bg-surface-alt py-20" style={{ order: sectionOrder.team }}>
           <div className={`mx-auto ${sectionMaxW} px-6`}>
-            <h2 className="text-center text-3xl font-bold">{team.heading}</h2>
+            <h2 className="text-center text-[clamp(1.75rem,3.4vw,2.5rem)] font-extrabold tracking-tight">{team.heading}</h2>
             {team.subheading && (
               <p className="mt-2 text-center text-muted">{team.subheading}</p>
             )}
@@ -1123,7 +1175,7 @@ export default async function Home({ searchParams }) {
           className={`mx-auto ${sectionMaxW} px-6 py-20`}
           style={{ order: sectionOrder.map }}
         >
-          <h2 className="text-center text-3xl font-bold">{map.heading}</h2>
+          <h2 className="text-center text-[clamp(1.75rem,3.4vw,2.5rem)] font-extrabold tracking-tight">{map.heading}</h2>
           <p className="mt-2 text-center text-muted">{contactInfo.address}</p>
           <div className="mt-10 aspect-16/6 w-full overflow-hidden rounded-xl border border-border">
             <iframe
@@ -1145,7 +1197,7 @@ export default async function Home({ searchParams }) {
           style={{ order: sectionOrder.contactInfo }}
         >
           <div className="mx-auto max-w-2xl px-6 text-center">
-            <h2 className="text-3xl font-bold">{contactInfo.heading}</h2>
+            <h2 className="text-[clamp(1.75rem,3.4vw,2.5rem)] font-extrabold tracking-tight">{contactInfo.heading}</h2>
             {contactInfo.subheading && (
               <p className="mt-2 text-muted">{contactInfo.subheading}</p>
             )}
@@ -1198,7 +1250,7 @@ export default async function Home({ searchParams }) {
           style={{ order: sectionOrder.enquiryForm }}
         >
           <div className="mx-auto max-w-xl px-6">
-            <h2 className="text-center text-3xl font-bold">{enquiryForm.heading}</h2>
+            <h2 className="text-center text-[clamp(1.75rem,3.4vw,2.5rem)] font-extrabold tracking-tight">{enquiryForm.heading}</h2>
             <p className="mt-2 text-center text-muted">{enquiryForm.subheading}</p>
 
             <EnquiryForm />
