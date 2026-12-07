@@ -9,6 +9,8 @@ function readForm(formData) {
   return {
     value: formData.get("value")?.toString().trim() || "",
     label: formData.get("label")?.toString().trim() || "",
+    valueBn: formData.get("valueBn")?.toString().trim() || "",
+    labelBn: formData.get("labelBn")?.toString().trim() || "",
     displayOrder: parseInt(formData.get("displayOrder"), 10) || 0,
   };
 }

@@ -1,6 +1,6 @@
-import Image from "next/image";
 import { IconMapPin, IconPhone, IconDirections, IconStarFilled } from "@tabler/icons-react";
 import HomeSectionHead from "@/components/HomeSectionHead";
+import SectionPhoto from "@/components/SectionPhoto";
 import sadarRoadImg from "@/public/images/home/aerial-sadar-road.webp";
 import medicalCollegeImg from "@/public/images/home/aerial-medical-college.webp";
 import { parsePhoneLines, phoneLabel } from "@/lib/contactInfo";
@@ -14,7 +14,8 @@ function pick(row, field, locale) {
 
 const tel = (number) => `tel:${number.replace(/[^\d+]/g, "")}`;
 
-// Aerial photos of the two branches from the clinic film, matched by the branch's English name.
+// Aerial photos of the two branches from the clinic film, matched by the branch's English name,
+// for a branch with no photo of its own (Admin → Branches).
 // A branch added later simply shows without one.
 const PHOTOS = [
   { match: /sadar/i, image: sadarRoadImg },
@@ -41,13 +42,12 @@ export default function HomeBranchesSection({ heading, subheading, branches, loc
                 key={branch.id}
                 className="relative flex flex-col overflow-hidden rounded-[18px] border border-border bg-surface"
               >
-                {photo ? (
+                {branch.image || photo ? (
                   <div className="relative aspect-[2/1]">
-                    <Image
-                      src={photo}
-                      alt={t("branches.photoAlt", { name })}
-                      fill
-                      placeholder="blur"
+                    <SectionPhoto
+                      src={branch.image}
+                      fallback={photo}
+                      alt={branch.image ? name : t("branches.photoAlt", { name })}
                       sizes="(min-width: 1024px) 560px, (min-width: 768px) 50vw, 100vw"
                       className="object-cover"
                     />

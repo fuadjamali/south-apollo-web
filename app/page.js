@@ -211,7 +211,7 @@ export default async function Home({ searchParams }) {
     getActiveTeamsWithMembers(),
     getActivePartners(),
     isEnabled("newsEvents", moduleStates) ? getRecentItems(3) : Promise.resolve([]),
-    statsEnabled ? getStats() : Promise.resolve([]),
+    statsEnabled ? getStats(locale) : Promise.resolve([]),
     isEnabled("howItWorks", moduleStates) ? getSteps() : Promise.resolve([]),
     isEnabled("gallery", moduleStates) ? getRecentPhotos(6, locale) : Promise.resolve([]),
     isEnabled("portfolio", moduleStates) ? getPortfolioItems() : Promise.resolve([]),

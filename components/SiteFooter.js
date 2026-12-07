@@ -10,6 +10,7 @@ import { getT } from "@/lib/i18n/server";
 import { getSectionHeadings } from "@/lib/sectionHeadings";
 import { getSocialSettings, getWhatsappHref } from "@/lib/socialSettings";
 import { getBusinessInfo } from "@/lib/businessInfo";
+import { localizeFields } from "@/lib/i18n/localize";
 import { getAllLegalPages } from "@/lib/legalPages";
 import { getContactInfo, parsePhoneLines, phoneLabel, primaryPhoneNumber } from "@/lib/contactInfo";
 import { getModuleStates, isEnabled } from "@/lib/plan";
@@ -136,7 +137,7 @@ export default async function SiteFooter({ onHomePage = false, noFloating = fals
           <div className="grid grid-cols-2 gap-x-6 gap-y-10 pb-12 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr] lg:gap-10">
             <div className="col-span-2 lg:col-span-1">
               <Logo className="mb-4 h-12 w-auto" variant="dark" alt={business.name} />
-              {business.tagline && <p className="max-w-xs">{business.tagline}</p>}
+              {business.tagline && <p className="max-w-xs">{localizeFields(business, locale, ["tagline"]).tagline}</p>}
               <SocialLinks
                 className="mt-5 flex gap-2.5"
                 itemClassName="grid h-[38px] w-[38px] place-items-center rounded-[10px] bg-white/10 text-white hover:bg-white/20"

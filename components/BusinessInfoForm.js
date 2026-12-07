@@ -29,11 +29,25 @@ export default function BusinessInfoForm({ business }) {
 
       <div>
         <label className={labelClass}>Tagline</label>
-        <p className="text-xs text-muted">Shown next to the business name in search results.</p>
+        <p className="text-xs text-muted">Shown in the footer and next to the business name in search results.</p>
         <input
           type="text"
           name="tagline"
           defaultValue={business.tagline || ""}
+          className={fieldClass}
+        />
+      </div>
+
+      <div>
+        <label className={labelClass}>
+          Tagline in <span lang="bn">বাংলা</span> (optional)
+        </label>
+        <p className="text-xs text-muted">Shown in the footer on the Bangla site. Empty shows the English one.</p>
+        <input
+          type="text"
+          name="taglineBn"
+          lang="bn"
+          defaultValue={business.translations?.bn?.tagline || ""}
           className={fieldClass}
         />
       </div>

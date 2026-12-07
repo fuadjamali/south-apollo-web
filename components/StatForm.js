@@ -29,6 +29,34 @@ export default function StatForm({ action, stat, submitLabel }) {
       </div>
 
       <div>
+        <label className="block text-sm font-medium text-foreground">
+          <span lang="bn">বাংলা</span> value (optional)
+        </label>
+        <input
+          type="text"
+          name="valueBn"
+          lang="bn"
+          defaultValue={stat?.translations?.bn?.value || ""}
+          placeholder="Empty shows the same number"
+          className={fieldClass}
+        />
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium text-foreground">
+          <span lang="bn">বাংলা</span> label (optional)
+        </label>
+        <input
+          type="text"
+          name="labelBn"
+          lang="bn"
+          defaultValue={stat?.translations?.bn?.label || ""}
+          placeholder="Empty shows the English label"
+          className={fieldClass}
+        />
+      </div>
+
+      <div>
         <label className="block text-sm font-medium text-foreground">Display order</label>
         <input
           type="number"

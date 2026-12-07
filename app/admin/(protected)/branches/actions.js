@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { createBranch, updateBranch, deleteBranch } from "@/lib/branches";
+import { createBranch, updateBranch, deleteBranch, getBranch } from "@/lib/branches";
+import { uploadImageCompressed, deleteImage } from "@/lib/blob";
 import { requireAdmin } from "@/lib/adminAuth";
 import { resolveMapsLink } from "@/lib/mapLink";
 
@@ -20,6 +21,20 @@ async function readForm(formData) {
   return data;
 }
 
+// The branch's photo after this save. Returns the old one too, to delete once the save worked.
+async function readPhoto(formData, existing) {
+  const current = existing?.image || null;
+  try {
+    const uploaded = await uploadImageCompressed(formData.get("imageFile"), "branches");
+    if (uploaded) return { image: uploaded, old: current };
+  } catch (err) {
+    console.error("Branch photo upload failed:", err);
+    return { error: err.message || "The photo could not be uploaded." };
+  }
+  if (formData.get("removeImage") === "on") return { image: null, old: current };
+  return { image: current, old: null };
+}
+
 function refresh() {
   revalidatePath("/");
   revalidatePath("/admin/branches");
@@ -29,7 +44,9 @@ export async function createBranchAction(prevState, formData) {
   await requireAdmin();
   const data = await readForm(formData);
   if (!data.name_en) return { error: "Enter the branch name in English." };
-  await createBranch(data);
+  const photo = await readPhoto(formData, null);
+  if (photo.error) return { error: photo.error };
+  await createBranch({ ...data, image: photo.image });
   refresh();
   redirect("/admin/branches");
 }
@@ -38,7 +55,10 @@ export async function updateBranchAction(id, prevState, formData) {
   await requireAdmin();
   const data = await readForm(formData);
   if (!data.name_en) return { error: "Enter the branch name in English." };
-  await updateBranch(id, data);
+  const photo = await readPhoto(formData, await getBranch(id));
+  if (photo.error) return { error: photo.error };
+  await updateBranch(id, { ...data, image: photo.image });
+  await deleteImage(photo.old);
   refresh();
   redirect("/admin/branches");
 }
@@ -47,7 +67,9 @@ export async function deleteBranchAction(formData) {
   await requireAdmin();
   const id = formData.get("id");
   if (!id) return;
+  const branch = await getBranch(id);
   await deleteBranch(id);
+  await deleteImage(branch?.image);
   refresh();
   redirect("/admin/branches");
 }

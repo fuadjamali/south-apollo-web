@@ -1,5 +1,6 @@
 "use client";
 
+import ImageFileInput from "@/components/ImageFileInput";
 import { useActionState } from "react";
 
 const fieldClass =
@@ -41,6 +42,26 @@ export default function BranchForm({ action, branch, submitLabel }) {
       <Pair label="Branch name" name="name" branch={branch} required placeholderEn="Sadar Road Branch" placeholderBn="সদর রোড শাখা" />
       <Pair label="Short intro" name="intro" branch={branch} rows={3} />
       <Pair label="Address" name="address" branch={branch} rows={2} />
+
+      <div>
+        <ImageFileInput
+          name="imageFile"
+          label="Branch photo (optional)"
+          currentImage={branch?.image}
+          previewClassName="mt-2 h-32 w-56 rounded-lg border border-border object-cover"
+          helpText={
+            branch?.image
+              ? "Shown on the home page branch card. Choose a file to replace it."
+              : "Shown on the home page branch card. Without one, the Sadar Road and Medical College branches keep their original aerial photos."
+          }
+        />
+        {branch?.image && (
+          <label className="mt-2 flex items-center gap-2 text-sm text-foreground">
+            <input type="checkbox" name="removeImage" className="h-4 w-4 rounded border-border" />
+            Remove this photo
+          </label>
+        )}
+      </div>
 
       <div>
         <label className={labelClass}>Phone numbers</label>

@@ -428,8 +428,20 @@ Feature Config.
     live data, so nothing goes stale.
   - `slides` renders the old `HeroCarousel`.
 - **Sections and modules.** `services`, `whyUs` and `people` are Core modules
-  (`lib/plan.js`, `lib/moduleSettings.js`, `lib/homeLayout.js`). Their text lives in the
-  dictionaries (`services.*`, `why.*`, `people.*`), not in the database.
+  (`lib/plan.js`, `lib/moduleSettings.js`, `lib/homeLayout.js`).
+- **Editing the built-in sections.** The clinic hero, Diagnostics, Why Us and Patients & Team are
+  edited in Admin (`/admin/hero`, `/admin/home-diagnostics`, `/admin/home-why-us`,
+  `/admin/home-people`).
+  - Only changes are stored, one JSON row per section in `home_content`. An empty box shows the
+    dictionary text (`hero.*`, `services.*`, `why.*`, `people.*`) and an empty photo the built-in
+    one. The rules are in `lib/homeContentShape.js` (tests: `scripts/home-content.test.mjs`).
+  - Each photo and each tile is its own form, so one upload stays under Vercel's 4.5MB limit.
+  - Uploads go to Vercel Blob; `next.config.mjs` lets `next/image` resize them. A local database
+    copied from production points at the same files, so removing a photo locally deletes it for
+    the live site too.
+  - A hidden patient photo is no longer on any page, but the original file stays in the repository.
+- **Other editable pieces.** Branch photo (Admin → Branches), Bangla stat labels (Admin → Stats)
+  and Bangla footer tagline (Admin → Business Info).
 - **Photos.** Photos are static imports from `public/images/home/*.webp`, so `next/image` gives
   them blur placeholders and correct sizes.
 - **Hero film.** `components/HomeHeroVideo.js` plays the film only on screens 1024px and wider,
