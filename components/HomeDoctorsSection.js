@@ -1,5 +1,7 @@
 import Link from "next/link";
-import HomeSectionHead from "@/components/HomeSectionHead";
+import { IconArrowRight } from "@tabler/icons-react";
+import { Eyebrow } from "@/components/HomeSectionHead";
+import HomeFeaturedDoctors from "@/components/HomeFeaturedDoctors";
 import { clinicNow, nextVisit, dayLabel, hoursText, localDigits } from "@/lib/visitingDays";
 
 function pick(row, field, locale) {
@@ -8,23 +10,29 @@ function pick(row, field, locale) {
   return locale === "bn" ? bn || en : en || bn;
 }
 
-const initials = (name) =>
-  name
-    .replace(/^(prof\.?|dr\.?|assoc\.?|asst\.?)\s+/gi, "")
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join("")
-    .toUpperCase();
-
-// Home-page teaser for the Find a Doctor page (/doctors): four doctors as portrait cards (photo,
-// specialty, next visit, a green "Today" badge when they're in today) and the busiest departments
-// as chips. The search box is in the hero above, so it isn't repeated here.
+// Home-page teaser for the Find a Doctor page (/doctors): the words and the busiest departments
+// on the left, four randomly picked doctors on the right (on phones the doctors come between the
+// words and the departments). The search box is in the hero above, so it isn't repeated here.
 export default function HomeDoctorsSection({ heading, subheading, doctors, specialties, locale, t, sectionMaxW, style }) {
   const now = clinicNow();
-  // Admin order (JafzBiz), doctors with a photo first so the row looks complete.
-  const featured = [...doctors.filter((d) => d.photo), ...doctors.filter((d) => !d.photo)].slice(0, 4);
+  // Doctors with a photo, so the cards look complete; everyone if there are too few of those.
+  const withPhoto = doctors.filter((d) => d.photo);
+  // Only what a card shows, worded here so the browser has nothing to work out but the shuffle.
+  const cards = (withPhoto.length >= 4 ? withPhoto : doctors).map((doctor) => {
+    const visit = nextVisit(doctor, now);
+    return {
+      id: doctor.id,
+      department: doctor.specialty_id,
+      name: pick(doctor, "name", locale),
+      nameEn: doctor.name_en || doctor.name_bn || "",
+      specialty: pick(doctor, "specialty", locale),
+      photo: doctor.photo,
+      href: doctor.page_url,
+      today: visit?.date === now.date ? dayLabel(now.date, now, locale) : null,
+      visit: visit ? `${dayLabel(visit.date, now, locale)} · ${hoursText(visit.sessions, locale)}` : null,
+      action: doctor.book_url ? t("homeDoctors.book") : t("homeDoctors.view"),
+    };
+  });
   const departments = specialties
     .filter((s) => s.doctor_count > 0)
     .sort((a, b) => b.doctor_count - a.doctor_count);
@@ -32,89 +40,54 @@ export default function HomeDoctorsSection({ heading, subheading, doctors, speci
   const more = departments.length - chips.length;
 
   return (
-    <section id="find-doctor" className="bg-surface-alt py-16 lg:py-[88px]" style={style}>
-      <div className={`mx-auto ${sectionMaxW} px-4 sm:px-6`}>
-        <HomeSectionHead
-          eyebrow={t("homeDoctors.eyebrow")}
-          heading={heading}
-          lead={subheading}
-          linkHref="/doctors"
-          linkLabel={t("homeDoctors.seeAll")}
-        />
+    <section id="find-doctor" className="bg-surface-alt py-16" style={style}>
+      <div
+        className={`mx-auto grid ${sectionMaxW} gap-y-8 px-4 sm:px-6 lg:grid-cols-[1fr_minmax(0,33rem)] lg:grid-rows-[1fr_1fr] lg:gap-x-14`}
+      >
+        <div className="lg:self-end">
+          <Eyebrow>{t("homeDoctors.eyebrow")}</Eyebrow>
+          {heading && (
+            <h2 className="mt-2.5 text-[clamp(1.9rem,4vw,3rem)] font-extrabold leading-tight tracking-tight">
+              {heading}
+            </h2>
+          )}
+          {subheading && <p className="mt-4 max-w-xl text-[17px] text-muted">{subheading}</p>}
+        </div>
 
-        <ul className="grid grid-cols-2 gap-3.5 lg:grid-cols-4 lg:gap-[22px]">
-          {featured.map((doctor) => {
-            const name = pick(doctor, "name", locale);
-            const visit = nextVisit(doctor, now);
-            const today = visit?.date === now.date;
-            return (
-              <li key={doctor.id}>
+        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
+          <HomeFeaturedDoctors doctors={cards} />
+        </div>
+
+        <div className="lg:self-start">
+          {chips.length > 0 && (
+            <div className="flex flex-wrap gap-2.5">
+              {chips.map((s) => (
                 <a
-                  href={doctor.page_url}
-                  className="group flex h-full flex-col overflow-hidden rounded-[18px] border border-border bg-surface transition hover:-translate-y-1 hover:shadow-[0_10px_30px_rgb(10_31_68/0.08)]"
+                  key={s.id}
+                  href={`/specialties/${s.slug}`}
+                  className="rounded-full border border-border bg-surface px-4 py-2 text-sm font-semibold hover:border-primary hover:text-primary"
                 >
-                  <div className="relative aspect-[4/5] bg-[linear-gradient(180deg,#e9f1fd,#dce8f9)] dark:bg-none dark:bg-surface-alt">
-                    {doctor.photo ? (
-                      // JafzBiz picture (any host) — plain <img>, same reasoning as the doctor finder.
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={doctor.photo}
-                        alt={name}
-                        loading="lazy"
-                        className="h-full w-full object-cover object-top"
-                      />
-                    ) : (
-                      <span className="grid h-full w-full place-items-center text-4xl font-extrabold text-primary/60" aria-hidden="true">
-                        {initials(doctor.name_en || name)}
-                      </span>
-                    )}
-                    {today && (
-                      <span className="absolute left-3 top-3 rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-bold text-white">
-                        {dayLabel(now.date, now, locale)}
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex flex-1 flex-col p-3 sm:px-[18px] sm:pb-[18px] sm:pt-4">
-                    <h3 className="text-sm font-bold leading-snug group-hover:text-primary sm:text-base">{name}</h3>
-                    <p className="text-[13px] font-semibold text-primary">{pick(doctor, "specialty", locale)}</p>
-                    {visit && (
-                      <p className="mt-1.5 text-[13px] text-muted">
-                        {dayLabel(visit.date, now, locale)} · {hoursText(visit.sessions, locale)}
-                      </p>
-                    )}
-                    <span className="mt-auto block pt-3.5">
-                      <span className="block rounded-full bg-accent py-2.5 text-center text-sm font-bold text-accent-foreground group-hover:brightness-95">
-                        {doctor.book_url ? t("homeDoctors.book") : t("homeDoctors.view")}
-                      </span>
-                    </span>
-                  </div>
+                  {pick(s, "name", locale)}
                 </a>
-              </li>
-            );
-          })}
-        </ul>
-
-        {chips.length > 0 && (
-          <div className="mt-8 flex flex-wrap gap-2.5">
-            {chips.map((s) => (
-              <a
-                key={s.id}
-                href={`/specialties/${s.slug}`}
-                className="rounded-full border border-border bg-surface px-4 py-2 text-sm font-semibold hover:border-primary hover:text-primary"
-              >
-                {pick(s, "name", locale)}
-              </a>
-            ))}
-            {more > 0 && (
-              <Link
-                href="/doctors"
-                className="rounded-full border border-border bg-surface px-4 py-2 text-sm font-semibold text-primary hover:border-primary"
-              >
-                {t("homeDoctors.more", { count: localDigits(more, locale) })}
-              </Link>
-            )}
-          </div>
-        )}
+              ))}
+              {more > 0 && (
+                <Link
+                  href="/doctors"
+                  className="rounded-full border border-border bg-surface px-4 py-2 text-sm font-semibold text-primary hover:border-primary"
+                >
+                  {t("homeDoctors.more", { count: localDigits(more, locale) })}
+                </Link>
+              )}
+            </div>
+          )}
+          <Link
+            href="/doctors"
+            className="mt-7 inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-bold text-accent-foreground hover:brightness-90"
+          >
+            {t("homeDoctors.seeAll")}
+            <IconArrowRight size={18} aria-hidden="true" />
+          </Link>
+        </div>
       </div>
     </section>
   );
