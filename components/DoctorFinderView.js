@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { IconBrandWhatsapp, IconCheck, IconChevronDown, IconChevronRight, IconPhone, IconSearch, IconX } from "@tabler/icons-react";
 import { useLocale, useT } from "@/components/LocaleContext";
 import BottomSheet from "@/components/BottomSheet";
@@ -10,11 +10,11 @@ import { feeSteps, filterDoctors, liveShortcuts } from "@/lib/doctorFilters";
 import { addDays, clinicNow, dayLabel, hoursText, localDigits, nextVisit, sessionsOn } from "@/lib/visitingDays";
 import { sharedNumber } from "@/lib/serialNumber";
 
-// Find a Doctor, drawn the same way on phones and computers: compact rows (two across on a wide screen), the search
-// and filters kept at the top, and a doctor's details in a panel. The search, the chosen problem and specialty belong
+// Find a Doctor: compact rows on a phone, upright cards with a large photo on a computer (four across; three on a
+// tablet). Both keep the search and filters at the top, and a doctor's details in a panel. The search, the chosen problem and specialty belong
 // to components/DoctorFinder.js; the day, fee, online and shortcut choices are only here.
 
-const PAGE = 10;
+const PAGE = 12;
 const NO_EXTRAS = { shortcut: null, day: null, online: false, maxFee: null, instant: false };
 
 const pick = (row, field, locale) => (locale === "bn" ? row[`${field}_bn`] || row[`${field}_en`] : row[`${field}_en`] || row[`${field}_bn`]);
@@ -56,7 +56,7 @@ function DoctorRow({ doctor, when, today, phone, shared, hidden, onOpen }) {
   return (
     <li
       hidden={hidden}
-      className={`${hidden ? "" : "flex"} items-center gap-2.5 border-b border-border px-4 py-3 md:rounded-2xl md:border md:bg-surface md:hover:border-primary md:hover:shadow-md`}
+      className={`${hidden ? "" : "flex"} items-center gap-2.5 border-b border-border px-4 py-3 md:flex-col md:items-stretch md:gap-0 md:overflow-hidden md:rounded-2xl md:border md:bg-surface md:p-0 md:hover:border-primary md:hover:shadow-md`}
     >
       {/* A real link to the doctor's own page, for search engines and "open in new tab". A plain click or tap shows
           the details here instead, so the visitor keeps their place. */}
@@ -68,23 +68,24 @@ function DoctorRow({ doctor, when, today, phone, shared, hidden, onOpen }) {
           onOpen();
         }}
         aria-haspopup="dialog"
-        className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+        className="flex min-w-0 flex-1 items-center gap-2.5 text-left md:flex-col md:items-stretch md:justify-start md:gap-0 md:text-center"
       >
         {doctor.photo ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={doctor.photo} alt="" loading="lazy" className="h-16 w-13 shrink-0 rounded-xl border border-border object-cover" />
+          <img src={doctor.photo} alt="" loading="lazy" className="h-16 w-13 shrink-0 rounded-xl border border-border object-cover md:aspect-[4/5] md:h-auto md:w-full md:rounded-none md:border-0 md:border-b md:object-top" />
         ) : (
-          <span aria-hidden="true" className="flex h-16 w-13 shrink-0 items-center justify-center rounded-xl bg-surface-alt font-bold text-primary">
+          <span aria-hidden="true" className="flex h-16 w-13 shrink-0 items-center justify-center rounded-xl bg-surface-alt font-bold text-primary md:aspect-[4/5] md:h-auto md:w-full md:rounded-none md:text-4xl">
             {initials(doctor.name_en || name)}
           </span>
         )}
-        <span className="min-w-0 flex-1">
+        <span className="min-w-0 flex-1 md:flex-none md:px-3 md:pt-3">
           <span className="block text-sm font-bold leading-snug md:text-[15px]">{name}</span>
-          <span className="block truncate text-xs text-muted md:text-[13px]">{pick(doctor, "specialty", locale)}</span>
+          <span className="block truncate text-xs text-muted md:text-[13px] md:font-semibold md:text-primary">{pick(doctor, "specialty", locale)}</span>
+          <span className="text-xs text-muted max-md:hidden md:line-clamp-2">{pick(doctor, "degrees", locale)}</span>
           <span className={`mt-0.5 block text-xs leading-snug md:text-[13px] ${today ? "font-bold text-green-700 dark:text-green-400" : "font-semibold"}`}>{when}</span>
         </span>
       </a>
-      <div className="flex shrink-0 flex-col gap-1.5">
+      <div className="flex shrink-0 flex-col gap-1.5 md:p-3 md:pt-2.5">
         {doctor.book_url && (
           <a
             href={doctor.book_url}
@@ -166,6 +167,23 @@ export default function DoctorFinderPhone({
   // Ten at first for each new search or filter.
   const key = JSON.stringify([query, problem?.id, specialtyId, applied]);
   const shown = page.key === key ? page.count : PAGE;
+
+  // The next ten appear as the visitor nears the end of the list; the button stays for when that cannot happen.
+  const moreRef = useRef(null);
+  useEffect(() => {
+    const el = moreRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        setPage({ key, count: shown + PAGE });
+      },
+      { rootMargin: "0px 0px 400px 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [key, shown, found.length]);
 
   const number = (n) => localDigits(n, locale);
   const countText = (n) => (n === 1 ? t("doctors.countOne") : t("doctors.count", { count: number(n) }));
@@ -456,7 +474,7 @@ export default function DoctorFinderPhone({
           </div>
         </div>
       ) : (
-        <ul className="md:grid md:gap-2.5 md:px-6 lg:grid-cols-2">
+        <ul className="md:grid md:grid-cols-3 md:gap-4 md:px-6 lg:grid-cols-4">
           {found.map((d, i) => (
             <DoctorRow
               key={d.id}
@@ -472,7 +490,7 @@ export default function DoctorFinderPhone({
       )}
 
       {found.length > shown && (
-        <div className="px-4 py-4">
+        <div ref={moreRef} className="px-4 py-4">
           <button
             type="button"
             onClick={() => setPage({ key, count: shown + PAGE })}
