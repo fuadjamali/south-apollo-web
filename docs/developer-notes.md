@@ -447,7 +447,8 @@ Feature Config.
 - **Hero film.** `components/HomeHeroVideo.js` plays the film after the page has loaded, unless
   reduced motion or data saver is on. Screens under 1024px get the smaller copy
   (`public/videos/hero-loop-small.*`, about 0.8MB); replace both sizes together,
-  and raise `V` in `HomeHeroVideo.js`, because devices keep the film for a year (`next.config.mjs`).
+  and raise `V` in `HomeHeroVideo.js`, because devices keep their own copy (Cache Storage, `hero-film`; a video player does not
+  reliably reuse the ordinary browser cache).
 - **Proxy matcher.** `proxy.js`'s matcher skips image and video file extensions (including
   `mp4`/`webm`). A new kind of static file in `public/` must be added there, or it gets a 401
   "Site Unavailable".

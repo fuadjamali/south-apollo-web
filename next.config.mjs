@@ -37,7 +37,7 @@ const nextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: SECURITY_HEADERS },
-      // The hero film is kept on the visitor's device for a year. Its address carries a version
+      // The hero film may be cached for a year. Its address carries a version
       // (components/HomeHeroVideo.js), which must be raised whenever the film is replaced.
       { source: "/videos/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
     ];
