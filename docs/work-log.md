@@ -29,7 +29,7 @@ not for billing to the hour.
     - The three patient faces are already as large as the film allows.
   - All 50 tests and the build passed.
   - Dr. Md. Amirul Islam has a cartoon picture in JafzBiz and can now appear among the random
-    four. Upload a real photo, or remove the cartoon so the home page skips him.
+    four. Upload a real photo, or remove the cartoon so the home page skips that doctor.
 
 - **15:45 – 19:11** — New home page on branch `home-redesign`, built from
   `mockup/home-redesign.html` with the clinic's own photos and a short film cut from its video.
