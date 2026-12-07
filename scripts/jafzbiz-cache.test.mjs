@@ -37,7 +37,7 @@ beforeEach(() => {
 });
 
 // One round is five calls: clinic, specialties, doctors, body finder and which system it is.
-test("one answer serves five minutes, and visitors arriving together share the calls", async () => {
+test("one answer serves one minute, and visitors arriving together share the calls", async () => {
   const [a, b] = await Promise.all([ask(), ask()]);
   assert.equal(a.data.doctors.length, 1);
   assert.equal(b.data.doctors.length, 1);
@@ -50,17 +50,17 @@ test("one answer serves five minutes, and visitors arriving together share the c
   assert.ok(seen.every((s) => s.cache === "no-store" && s.redirect === "error"));
   // The key goes only to the Website API.
   assert.ok(seen.every((s) => s.key === (s.url.endsWith("/environment") ? undefined : "test-key")));
-  now += 4 * MINUTE;
+  now += 50_000;
   await ask();
   assert.equal(calls, 5);
-  now += 2 * MINUTE;
+  now += 20_000;
   await ask();
   assert.equal(calls, 10);
 });
 
 test("Get latest now asks again at once, only once", async () => {
   await ask();
-  now += MINUTE;
+  now += 20_000;
   const pressed = now;
   now += 1000;
   await ask({ refreshAfter: pressed });

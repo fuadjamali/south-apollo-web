@@ -36,7 +36,7 @@ The settings are kept in the website database (table `jafzbiz_settings`), the ke
 
 ## When JafzBiz does not answer
 
-Answers are reused for 5 minutes (**Get latest now** asks at once). If a new check fails, the last good answer is used for up to a day, and JafzBiz is asked again after a minute. If the key is refused (revoked, or the API switched off) it is dropped at once. The answer is held in the server's memory only, so a newly started server has none until its first good answer. With nothing usable, or with the connection off, the doctor pages say **Our doctor list is not available just now** with the number to call, and the home page leaves the doctors out.
+Answers are reused for 1 minute (**Get latest now** asks at once). If a new check fails, the last good answer is used for up to a day, and JafzBiz is asked again after a minute. If the key is refused (revoked, or the API switched off) it is dropped at once. The answer is held in the server's memory only, so a newly started server has none until its first good answer. With nothing usable, or with the connection off, the doctor pages say **Our doctor list is not available just now** with the number to call, and the home page leaves the doctors out.
 
 ## The old doctor data
 

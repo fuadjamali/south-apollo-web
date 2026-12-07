@@ -24,7 +24,7 @@ function statusOf(form, status, problem, live) {
   if (problem) {
     return { pill: "Problem", tone: "bg-amber-600", box: "border-amber-500 bg-amber-500/10", text: `The last check failed: ${problem}`, sub: `Visitors see ${live.doctorCount} doctors from the last good answer, kept for up to a day.` };
   }
-  return { pill: "Connected", tone: "bg-green-700", box: "border-primary bg-primary/10", text: `Visitors see ${live.doctorCount} doctors from JafzBiz.`, sub: "The website checks again about every five minutes." };
+  return { pill: "Connected", tone: "bg-green-700", box: "border-primary bg-primary/10", text: `Visitors see ${live.doctorCount} doctors from JafzBiz.`, sub: "The website checks again about every minute." };
 }
 
 function BookingCheck({ booking, takeRequests }) {

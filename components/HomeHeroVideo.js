@@ -25,9 +25,12 @@ function filmSize() {
   return window.matchMedia(WIDE).matches ? "wide" : "small";
 }
 
+// Devices keep the film for a year (next.config.mjs): raise this when replacing any of the files.
+const V = "?v=1";
+
 const FILES = {
-  wide: { webm: "/videos/hero-loop.webm", mp4: "/videos/hero-loop.mp4" },
-  small: { webm: "/videos/hero-loop-small.webm", mp4: "/videos/hero-loop-small.mp4" },
+  wide: { webm: `/videos/hero-loop.webm${V}`, mp4: `/videos/hero-loop.mp4${V}` },
+  small: { webm: `/videos/hero-loop-small.webm${V}`, mp4: `/videos/hero-loop-small.mp4${V}` },
 };
 
 export default function HomeHeroVideo() {
