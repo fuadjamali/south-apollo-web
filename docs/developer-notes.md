@@ -444,6 +444,9 @@ Feature Config.
   and Bangla footer tagline (Admin → Business Info).
 - **Photos.** Photos are static imports from `public/images/home/*.webp`, so `next/image` gives
   them blur placeholders and correct sizes.
+- **Doctor counts.** The public site deliberately shows no counted number of doctors (hero, quick
+  links, doctor finder, chat); the only figure is the admin-typed stat ("100+ Doctors"). The hero
+  picture comes first: left on a computer, on top on a phone (`order-first`).
 - **Hero film.** `components/HomeHeroVideo.js` plays the film after the page has loaded, unless
   reduced motion or data saver is on. Screens under 1024px get the smaller copy
   (`public/videos/hero-loop-small.*`, about 0.8MB); replace both sizes together,

@@ -1057,7 +1057,7 @@ export default async function Home({ searchParams }) {
           eyebrow={t("home.aboutEyebrow")}
           badge={
             homeDoctors.length > 0
-              ? t("home.aboutBadge", { doctors: homeDoctors.length })
+              ? t("home.aboutBadge")
               : t("home.visionBadge")
           }
         />

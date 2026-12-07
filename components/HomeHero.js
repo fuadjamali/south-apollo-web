@@ -26,10 +26,10 @@ function pick(row, field, locale) {
   return locale === "bn" ? bn || en : en || bn;
 }
 
-// The home page's top section (Admin → Hero → "Clinic hero"): headline, doctor search, live
-// numbers, the clinic film over its still picture, and a bar of quick links that
+// The home page's top section (Admin → Hero → "Clinic hero"): the clinic film over its still
+// picture (left, or first on a phone), headline, doctor search, live numbers, and a bar of quick links that
 // overlaps the bottom edge. Replaces the slide carousel; one photo instead of six keeps the
-// page fast. Every number comes from the live data, so nothing here goes stale. `content`
+// page fast. Doctor counts are deliberately never shown. Every number comes from the live data, so nothing here goes stale. `content`
 // is what the admin changed (lib/homeContentShape.js): words, photos, film and quick links.
 export default function HomeHero({
   t,
@@ -49,12 +49,7 @@ export default function HomeHero({
   const num = (n) => localDigits(n, locale);
   const now = clinicNow();
   const doctorsToday = doctors.filter((d) => sessionsOn(d, now.date, now).length > 0).length;
-  const doctorNote =
-    doctorsToday === 1
-      ? t("hero.doctorToday")
-      : doctorsToday > 1
-        ? t("hero.doctorsToday", { count: num(doctorsToday) })
-        : t("hero.doctorsAll", { count: num(doctors.length) });
+  const doctorNote = doctorsToday > 0 ? t("hero.doctorsToday") : t("hero.doctorsAll");
   const chips = problems
     .filter((p) => !p.emergency)
     .slice(0, 4)
@@ -62,7 +57,6 @@ export default function HomeHero({
 
   const trust = [
     { value: text("yearsValue"), label: t("hero.statYears") },
-    doctors.length > 0 && { value: num(doctors.length), label: t("hero.statDoctors") },
     departmentCount > 0 && { value: num(departmentCount), label: t("hero.statDepartments") },
     branchCount > 0 && { value: num(branchCount), label: t("hero.statBranches") },
   ].filter(Boolean);
@@ -73,7 +67,7 @@ export default function HomeHero({
       Icon: IconUserSearch,
       tint: "bg-primary/10 text-primary",
       title: t("quick.findDoctor"),
-      text: t("quick.findDoctorText", { doctors: num(doctors.length), departments: num(departmentCount) }),
+      text: t("quick.findDoctorText", { departments: num(departmentCount) }),
     },
     packagesFrom > 0 && !hidden.has("checkup") && {
       href: "/health-checkup",
@@ -104,8 +98,8 @@ export default function HomeHero({
 
   return (
     <div style={{ order: -1 }}>
-      <section className="relative overflow-hidden bg-[radial-gradient(1200px_500px_at_85%_0%,#dcebff_0%,transparent_60%),linear-gradient(180deg,#f6f9ff,#ffffff)] pb-28 pt-9 dark:bg-[linear-gradient(180deg,var(--surface-alt),var(--background))] lg:pb-32 lg:pt-16">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-14 2xl:max-w-7xl">
+      <section className="relative overflow-hidden bg-[radial-gradient(1200px_500px_at_85%_0%,#dcebff_0%,transparent_60%),linear-gradient(180deg,#f6f9ff,#ffffff)] pb-28 pt-5 dark:bg-[linear-gradient(180deg,var(--surface-alt),var(--background))] lg:pb-32 lg:pt-16">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:gap-14 2xl:max-w-7xl">
           <div>
             <Eyebrow>{text("eyebrow")}</Eyebrow>
             <h1 className="mt-4 text-[clamp(2.25rem,4.4vw,3.25rem)] font-extrabold leading-[1.12] tracking-tight">
@@ -117,7 +111,8 @@ export default function HomeHero({
             </h1>
             <p className="mt-5 max-w-xl text-lg text-muted">
               {doctors.length > 0
-                ? text("lead", { doctors: num(doctors.length) })
+                ? // The website shows no doctor count; an older saved introduction may still ask for one.
+                  text("lead", { doctors: "" })
                 : // The admin's own introduction is used here too, unless it needs the doctor count.
                   content.text?.lead?.[locale] && !content.text.lead[locale].includes("{doctors}")
                   ? content.text.lead[locale]
@@ -163,7 +158,7 @@ export default function HomeHero({
               </div>
             )}
 
-            <dl className="mt-9 grid grid-cols-4 gap-3 sm:flex sm:gap-9">
+            <dl className="mt-9 grid grid-cols-3 gap-3 sm:flex sm:gap-9">
               {trust.map((item) => (
                 <div key={item.label} className="flex flex-col-reverse justify-end text-[13px] text-muted">
                   <dt>{item.label}</dt>
@@ -173,7 +168,7 @@ export default function HomeHero({
             </dl>
           </div>
 
-          <div className="relative h-[340px] sm:h-[440px] lg:h-[520px]">
+          <div className="relative order-first h-[300px] sm:h-[440px] lg:h-[520px]">
             <div className="absolute inset-[0_0_50px_30px] overflow-hidden rounded-[28px] bg-surface-alt shadow-[0_30px_60px_rgb(10_31_68/0.18)] lg:inset-[0_0_70px_50px]">
               <SectionPhoto
                 src={photos.main}

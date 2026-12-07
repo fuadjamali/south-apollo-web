@@ -326,7 +326,7 @@ export default function DoctorChatWidget() {
                   <p className="font-medium">
                     {m.results.length + m.moreCount === 1
                       ? t("doctorChat.resultsOne")
-                      : t("doctorChat.results", { count: m.results.length + m.moreCount })}
+                      : t("doctorChat.results")}
                   </p>
                   {m.loose && <p className="mt-1 text-xs text-muted">{t("doctors.looseMatch")}</p>}
                   <div className="mt-2 space-y-2">
@@ -339,7 +339,7 @@ export default function DoctorChatWidget() {
                       href={`/doctors?q=${encodeURIComponent(m.query)}`}
                       className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
                     >
-                      {t("doctorChat.moreResults", { count: m.moreCount })}
+                      {t("doctorChat.moreResults")}
                       <IconArrowRight size={13} aria-hidden="true" />
                     </a>
                   )}

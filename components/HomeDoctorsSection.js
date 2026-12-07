@@ -39,7 +39,7 @@ export default function HomeDoctorsSection({ heading, subheading, doctors, speci
           heading={heading}
           lead={subheading}
           linkHref="/doctors"
-          linkLabel={t("homeDoctors.seeAll", { count: localDigits(doctors.length, locale) })}
+          linkLabel={t("homeDoctors.seeAll")}
         />
 
         <ul className="grid grid-cols-2 gap-3.5 lg:grid-cols-4 lg:gap-[22px]">

@@ -186,7 +186,6 @@ export default function DoctorFinderPhone({
   }, [key, shown, found.length]);
 
   const number = (n) => localDigits(n, locale);
-  const countText = (n) => (n === 1 ? t("doctors.countOne") : t("doctors.count", { count: number(n) }));
   const specialty = specialties.find((s) => s.id === specialtyId) || null;
   const shortcuts = liveShortcuts(doctors);
   const fees = feeSteps(doctors);
@@ -266,7 +265,6 @@ export default function DoctorFinderPhone({
             <Option
               key={p.id}
               label={pick(p, "name", locale)}
-              side={countText(doctorsForProblem(doctors, p).length)}
               selected={problem?.id === p.id}
               onClick={() => {
                 set({ shortcut: null });
@@ -288,7 +286,6 @@ export default function DoctorFinderPhone({
             <Option
               key={s.id}
               label={name}
-              side={number(count)}
               selected={specialtyId === s.id}
               onClick={() => {
                 set({ shortcut: null });
@@ -307,7 +304,6 @@ export default function DoctorFinderPhone({
             key={date}
             label={dayLabel(date, now, locale)}
             // How many the day would leave, with everything else chosen.
-            side={t("doctors.phone.usuallyVisit", { count: number(filterDoctors(results, { ...applied, day: date }, now).length) })}
             selected={day === date}
             onClick={() => {
               set({ day: day === date ? null : date });
@@ -345,7 +341,7 @@ export default function DoctorFinderPhone({
           ))}
         </div>
         <button type="button" onClick={close} className="mt-3 w-full rounded-full bg-primary py-3 text-sm font-bold text-primary-foreground">
-          {t("doctors.phone.showDoctors", { count: countText(found.length) })}
+          {t("doctors.phone.showDoctors")}
         </button>
       </BottomSheet>
     );
@@ -454,8 +450,7 @@ export default function DoctorFinderPhone({
       )}
 
       <p className="px-4 pb-1 pt-2.5 text-xs text-muted md:px-6 md:pb-2 md:text-sm" aria-live="polite">
-        {countText(found.length)}
-        {loose && found.length > 0 && <> · {t("doctors.looseMatch")}</>}
+        {loose && found.length > 0 && t("doctors.looseMatch")}
       </p>
 
       {found.length === 0 ? (
@@ -496,7 +491,7 @@ export default function DoctorFinderPhone({
             onClick={() => setPage({ key, count: shown + PAGE })}
             className="w-full cursor-pointer rounded-full border border-primary py-3 text-sm font-bold text-primary hover:bg-primary/10 md:mx-auto md:block md:w-80"
           >
-            {t("doctors.phone.showMore", { count: number(Math.min(PAGE, found.length - shown)), left: number(found.length - shown) })}
+            {t("doctors.phone.showMore")}
           </button>
         </div>
       )}
