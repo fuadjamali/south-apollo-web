@@ -1,19 +1,30 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { ImageResponse } from "next/og";
+import { getBranding } from "@/lib/branding";
 import { getBusinessInfo } from "@/lib/businessInfo";
 
-// Replaces the old public/og-image.svg, which was a static placeholder that literally shipped
-// the words "YOUR_BUSINESS_NAME" / "YOUR_TAGLINE_HERE" to anyone who shared a link — nobody
-// ever wired it up to real content, and SVG isn't reliably rendered as a social preview image
-// by Facebook/LinkedIn/WhatsApp/X anyway (PNG/JPG only, in practice). This is Next's file-
-// convention dynamic OG image instead: real admin-edited business name/tagline, rendered as a
-// real PNG at request time. Used as the site-wide default image (lib/seo.js references
-// "/opengraph-image" as the fallback for any page that doesn't have its own more specific
-// content image, e.g. a product photo or blog post image).
+// The picture shown when a link is shared (WhatsApp, Facebook and the rest): the clinic's logo
+// on white, with the tagline from Admin → Business Info. WhatsApp's small preview keeps only the
+// middle square, so the logo stays within it. Used by every page without a picture of its own
+// (lib/seo.js).
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+// A large copy of the vector logo (components/BrandLogo.js), which this image maker cannot draw.
+const BUNDLED = "public/images/branding/south-apollo-logo-share.png";
+
+// A logo uploaded in Admin → Logo wins, where it is a kind this image maker can read.
+async function logoSource(url) {
+  const uploaded = url && !url.includes("/images/branding/south-apollo-logo");
+  if (uploaded && /^https:\/\/\S+\.(png|jpe?g)(\?|$)/i.test(url)) return url;
+  const file = await readFile(path.join(process.cwd(), BUNDLED));
+  return `data:image/png;base64,${file.toString("base64")}`;
+}
+
 export default async function OpengraphImage() {
-  const business = await getBusinessInfo();
+  const [business, branding] = await Promise.all([getBusinessInfo(), getBranding()]);
+  const logo = await logoSource(branding?.logo_url);
 
   return new ImageResponse(
     (
@@ -25,31 +36,14 @@ export default async function OpengraphImage() {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: "#111827",
-          fontFamily: "Arial, Helvetica, sans-serif",
+          backgroundColor: "#ffffff",
+          borderBottom: "16px solid #0080ff",
         }}
       >
-        <div
-          style={{
-            display: "flex",
-            width: 96,
-            height: 96,
-            borderRadius: 24,
-            backgroundColor: "#ffffff",
-            alignItems: "center",
-            justifyContent: "center",
-            marginBottom: 32,
-          }}
-        >
-          <div style={{ display: "flex", fontSize: 48, fontWeight: 700, color: "#111827" }}>
-            {business.name?.[0]?.toUpperCase() || "F"}
-          </div>
-        </div>
-        <div style={{ display: "flex", fontSize: 56, fontWeight: 700, color: "#ffffff" }}>
-          {business.name}
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={logo} alt="" width={600} height={216} style={{ objectFit: "contain" }} />
         {business.tagline && (
-          <div style={{ display: "flex", fontSize: 28, color: "#9ca3af", marginTop: 16 }}>
+          <div style={{ display: "flex", marginTop: 48, maxWidth: 1040, textAlign: "center", fontSize: 34, color: "#16213f" }}>
             {business.tagline}
           </div>
         )}
