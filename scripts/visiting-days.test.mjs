@@ -2,7 +2,7 @@
 //   node --test scripts/visiting-days.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addDays, clinicNow, dayLabel, hoursText, nextVisit, sessionsOn } from "../lib/visitingDays.js";
+import { addDays, clinicNow, dayLabel, hoursText, nextVisit, sessionsOn, minuteText, sessionLabel, branchLabel } from "../lib/visitingDays.js";
 import { feeSteps, filterDoctors, inShortcut, liveShortcuts } from "../lib/doctorFilters.js";
 import { sharedNumber } from "../lib/serialNumber.js";
 
@@ -89,4 +89,17 @@ test("one serial number is shown once only when every doctor has it", () => {
 test("only fee amounts that change the list are offered", () => {
   assert.deepEqual(feeSteps(doctors), [600, 800]);
   assert.deepEqual(feeSteps([{ fee: 1000 }, { fee: 1000 }]), []);
+});
+
+test("booking times, session names and branches are written in the page's language", () => {
+  assert.equal(minuteText(720, "en"), "12:00 PM");
+  assert.equal(minuteText(720, "bn"), "দুপুর ১২টা");
+  assert.equal(minuteText(1170, "bn"), "সন্ধ্যা ৭:৩০টা");
+  assert.equal(sessionLabel("Afternoon", 720, "bn"), "দুপুর");
+  assert.equal(sessionLabel("Afternoon", 960, "bn"), "বিকাল");
+  assert.equal(sessionLabel("Evening", 1140, "bn"), "সন্ধ্যা");
+  assert.equal(sessionLabel("Evening", 1140, "en"), "Evening");
+  assert.equal(sessionLabel("VIP chamber", 1140, "bn"), "VIP chamber");
+  assert.equal(branchLabel("Sadar Road", "bn"), "সদর রোড");
+  assert.equal(branchLabel("Sadar Road", "en"), "Sadar Road");
 });

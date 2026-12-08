@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useLocale, useT } from "@/components/LocaleContext";
-import { callBooking, clockText, dayText } from "@/lib/bookingBrowser";
+import { callBooking, dayText } from "@/lib/bookingBrowser";
+import { localDigits, minuteText, sessionLabel } from "@/lib/visitingDays";
 
 const fieldClass =
   "mt-1 w-full rounded-xl border border-border bg-surface px-4 py-3 text-base text-foreground placeholder:text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20";
@@ -66,11 +67,11 @@ export default function RequestStatusForm({ base, initialReference = "" }) {
             <p className="text-lg font-bold">
               {/* "On hold" comes as cancelled with a mark: the booking is kept and may come back. */}
               {t(result.status === "cancelled" && result.onHold ? "docStatus.onHold" : `docStatus.${result.status}`)}
-              {result.status === "booked" && result.serial != null && ` · ${t("docStatus.serial", { serial: result.serial })}`}
+              {result.status === "booked" && result.serial != null && ` · ${t("docStatus.serial", { serial: localDigits(result.serial, locale) })}`}
             </p>
             <p className="mt-1">
               {doctor} · {dayText(result.date, locale, { weekday: "long", day: "numeric", month: "long" })}
-              {result.sessionName && ` · ${result.sessionName} (${clockText(result.startMinute)} - ${clockText(result.endMinute)})`}
+              {result.sessionName && ` · ${sessionLabel(result.sessionName, result.startMinute, locale)} (${minuteText(result.startMinute, locale)} - ${minuteText(result.endMinute, locale)})`}
             </p>
             {result.reason && <p className="mt-2 text-sm text-muted">{t("docStatus.reason", { reason: result.reason })}</p>}
             {result.bookingPhone && (

@@ -5,7 +5,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { IconCircleCheck, IconPhone, IconExternalLink } from "@tabler/icons-react";
 import { useLocale, useT } from "@/components/LocaleContext";
 import BotCheckBox from "@/components/BotCheckBox";
-import { callBooking, clockText, dayText, newRequestId } from "@/lib/bookingBrowser";
+import { callBooking, dayText, newRequestId } from "@/lib/bookingBrowser";
+import { branchLabel, minuteText, sessionLabel } from "@/lib/visitingDays";
 import { booksAtOnce, canOpenDay, canPick, keepChoice, refusedKey } from "@/lib/bookingChoice";
 import { carriedDraft, clearCarriedDraft, noteDraft } from "@/lib/bookingDraft";
 
@@ -146,10 +147,10 @@ export default function BookingRequestForm({ base, slug, doctorName, phone, fall
         <p className="mt-2 font-semibold">{doctorName}</p>
         <p>
           {dayText(sent.date, locale, { weekday: "long", day: "numeric", month: "long" })}
-          {sent.sessionName && ` · ${sent.sessionName} (${clockText(sent.startMinute)} - ${clockText(sent.endMinute)})`}
-          {sent.branch && ` · ${sent.branch}`}
+          {sent.sessionName && ` · ${sessionLabel(sent.sessionName, sent.startMinute, locale)} (${minuteText(sent.startMinute, locale)} - ${minuteText(sent.endMinute, locale)})`}
+          {sent.branch && ` · ${branchLabel(sent.branch, locale)}`}
         </p>
-        <p className={`mt-2 ${time != null ? "font-bold" : "text-sm text-muted"}`}>{time != null ? t("docBook.yourTime", { time: clockText(time) }) : t("docBook.serialIsPlace")}</p>
+        <p className={`mt-2 ${time != null ? "font-bold" : "text-sm text-muted"}`}>{time != null ? t("docBook.yourTime", { time: minuteText(time, locale) }) : t("docBook.serialIsPlace")}</p>
         <p className="mt-4 text-sm text-muted">{t("docRequest.keepRef")}</p>
         <p className="text-2xl font-extrabold tracking-wide text-primary">{sent.reference}</p>
         <p className="mt-3 text-sm">{t("docBook.ifCancelled")}</p>
@@ -180,7 +181,7 @@ export default function BookingRequestForm({ base, slug, doctorName, phone, fall
         <p className="text-2xl font-extrabold tracking-wide text-primary">{sent.reference}</p>
         <p className="mt-3">
           {doctorName} · {dayText(sent.date, locale, { weekday: "long", day: "numeric", month: "long" })}
-          {sent.sessionName && ` · ${sent.sessionName}`}
+          {sent.sessionName && ` · ${sessionLabel(sent.sessionName, sent.startMinute, locale)}`}
         </p>
         <p className="mt-2 font-semibold">{t("docRequest.waiting")}</p>
         {sent.message && <p className="mt-2 whitespace-pre-line text-sm text-muted">{sent.message}</p>}
@@ -325,8 +326,8 @@ export default function BookingRequestForm({ base, slug, doctorName, phone, fall
                 } disabled:opacity-50`}
               >
                 <span>
-                  <span className="font-semibold">{s.name}</span> · {clockText(s.startMinute)} - {clockText(s.endMinute)}
-                  {s.branch && ` · ${s.branch}`}
+                  <span className="font-semibold">{sessionLabel(s.name, s.startMinute, locale)}</span> · {minuteText(s.startMinute, locale)} - {minuteText(s.endMinute, locale)}
+                  {s.branch && ` · ${branchLabel(s.branch, locale)}`}
                 </span>
                 <span className="flex flex-wrap items-center gap-1.5">
                   {canPick(s.status) && s.instantFull && (
@@ -357,7 +358,7 @@ export default function BookingRequestForm({ base, slug, doctorName, phone, fall
                   onClick={() => setSlot(s.start)}
                   className={`rounded-full border px-3.5 py-1.5 text-sm ${slot === s.start ? "border-primary bg-primary text-primary-foreground" : "border-border bg-surface"}`}
                 >
-                  {clockText(s.startMinute)}
+                  {minuteText(s.startMinute, locale)}
                 </button>
               ))}
             </div>
