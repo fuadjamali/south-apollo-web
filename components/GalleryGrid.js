@@ -227,6 +227,7 @@ export default function GalleryGrid({ initialPhotos, initialNextCursor, allTags,
               key={photo.id}
               type="button"
               onClick={() => setLightboxIndex(i)}
+              aria-label={photo.caption || t("gallery.openPhoto", { number: i + 1 })}
               className="mb-4 block w-full break-inside-avoid overflow-hidden rounded-xl border border-border text-left shadow-sm transition hover:shadow-md"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}

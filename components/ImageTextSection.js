@@ -16,6 +16,7 @@ import {
   IconStethoscope,
   IconQuote,
 } from "@tabler/icons-react";
+import SmartImage from "@/components/SmartImage";
 import { OVERLAY_OPACITY_CLASSES, TEXT_STYLE_CLASSES } from "@/lib/overlaySettings";
 
 // Shared home-page renderer for a singleton "image + heading + body" section — used by the
@@ -445,12 +446,7 @@ export default function ImageTextSection({
     return (
       <section id={id} className="relative isolate overflow-hidden" style={sectionStyle}>
         <div className="absolute inset-0 bg-gradient-to-br from-[#c7dcff] to-[#93b8f5]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={data.image}
-            alt=""
-            className="h-full w-full object-contain object-bottom opacity-45 sm:object-cover sm:object-center"
-          />
+          <SmartImage src={data.image} alt="" fill sizes="100vw" className="object-contain object-bottom opacity-45 sm:object-cover sm:object-center" />
           <div className={`absolute inset-0 ${overlayClass}`} />
         </div>
         <div className={`relative mx-auto ${textMaxW} px-6 py-20 ${textStyle.heading}`}>
@@ -476,8 +472,7 @@ export default function ImageTextSection({
                 className={`absolute -bottom-4 h-full w-full rounded-3xl bg-primary/10 ${imageRight ? "-left-4" : "-right-4"}`}
                 aria-hidden="true"
               />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={data.image} alt={data.heading} className="relative w-full rounded-3xl object-cover shadow-xl" />
+              <SmartImage src={data.image} alt={data.heading} width={1200} height={900} sizes="(min-width: 768px) 50vw, 100vw" className="relative h-auto w-full rounded-3xl object-cover shadow-xl" />
               {badge && (
                 <div
                   className={`absolute -bottom-6 flex items-center gap-3 rounded-2xl bg-surface px-5 py-3 shadow-lg ring-1 ring-border ${

@@ -1,5 +1,6 @@
 "use client";
 
+import SmartImage from "@/components/SmartImage";
 import { useEffect, useRef, useState } from "react";
 import { IconBrandWhatsapp, IconCheck, IconChevronDown, IconChevronRight, IconPhone, IconSearch, IconX } from "@tabler/icons-react";
 import { useLocale, useT } from "@/components/LocaleContext";
@@ -71,8 +72,7 @@ function DoctorRow({ doctor, when, today, phone, shared, hidden, onOpen }) {
         className="flex min-w-0 flex-1 items-center gap-2.5 text-left md:flex-col md:items-stretch md:justify-start md:gap-0 md:text-center"
       >
         {doctor.photo ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={doctor.photo} alt="" loading="lazy" className="h-16 w-13 shrink-0 rounded-xl border border-border object-cover md:aspect-[4/5] md:h-auto md:w-full md:rounded-none md:border-0 md:border-b md:object-top" />
+          <SmartImage src={doctor.photo} alt="" width={480} height={600} sizes="(min-width: 768px) 260px, 60px" quality={90} className="h-16 w-13 shrink-0 rounded-xl border border-border object-cover md:aspect-[4/5] md:h-auto md:w-full md:rounded-none md:border-0 md:border-b md:object-top" />
         ) : (
           <span aria-hidden="true" className="flex h-16 w-13 shrink-0 items-center justify-center rounded-xl bg-surface-alt font-bold text-primary md:aspect-[4/5] md:h-auto md:w-full md:rounded-none md:text-4xl">
             {initials(doctor.name_en || name)}

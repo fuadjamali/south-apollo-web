@@ -53,6 +53,13 @@ export async function generateMetadata() {
       template: `%s — ${business.name}`,
     },
     description: business.description,
+    applicationName: business.name,
+    category: "health",
+    // Lets a result show a large picture and a long snippet. A page that sets its own robots
+    // (noIndex in lib/seo.js) replaces this.
+    robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
+    // Google Search Console's "HTML tag" token, when one is set in the host's environment.
+    ...(process.env.GOOGLE_SITE_VERIFICATION && { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }),
     ...(Object.keys(icons).length > 0 && { icons }),
   };
 }

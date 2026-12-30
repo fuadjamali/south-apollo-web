@@ -8,6 +8,7 @@ import {
   IconStar,
   IconBrandWhatsapp,
 } from "@tabler/icons-react";
+import SmartImage from "@/components/SmartImage";
 import { HOW_IT_WORKS_ICONS } from "@/lib/howItWorksIcons";
 import SiteHeader from "@/components/SiteHeader";
 import EnquiryForm from "@/components/EnquiryForm";
@@ -18,7 +19,7 @@ import CategoryFilter from "@/components/CategoryFilter";
 import ImageTextSection from "@/components/ImageTextSection";
 import MemberCard from "@/components/MemberCard";
 import siteConfig from "@/config/site";
-import { buildLocalBusinessJsonLd } from "@/lib/structuredData";
+import { buildLocalBusinessJsonLd, buildWebSiteJsonLd } from "@/lib/structuredData";
 import { getProducts, getProductCategories } from "@/lib/products";
 import { getContactInfo, parsePhoneLines, phoneLabel, primaryPhoneNumber } from "@/lib/contactInfo";
 import { getSocialSettings, getWhatsappHref } from "@/lib/socialSettings";
@@ -398,13 +399,20 @@ export default async function Home({ searchParams }) {
     address: contactInfo.address_en,
     telephone: parsePhoneLines(contactInfo.phone)[0]?.numbers[0],
     siteConfig,
+    branches: branchItems,
+    social: socialSettings,
   });
+  const webSiteJsonLd = buildWebSiteJsonLd({ business });
 
   return (
     <div className="min-h-screen bg-background text-foreground">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(webSiteJsonLd) }}
       />
       <VisitTracker />
 
@@ -583,7 +591,7 @@ export default async function Home({ searchParams }) {
                       // Admin-editable image source — plain <img>, same reasoning as
                       // products/blog/reviews.
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img
+                      <img loading="lazy"
                         src={partner.logo}
                         alt={partner.name}
                         className="max-h-10 w-full object-contain opacity-80 grayscale transition hover:opacity-100 hover:grayscale-0"
@@ -668,7 +676,7 @@ export default async function Home({ searchParams }) {
                     // <img> avoids next/image's hostname allowlist, which would hard-crash the
                     // page for any URL from a domain not preconfigured in next.config.mjs.
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    <img loading="lazy"
                       src={product.image}
                       alt={product.name}
                       className="h-full w-full object-cover"
@@ -797,7 +805,7 @@ export default async function Home({ searchParams }) {
                     {/* Admin-editable image source (Blob URL or local path) — plain <img>
                         avoids next/image's hostname allowlist. */}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                    <img loading="lazy"
                       src={item.image}
                       alt={item.name || ""}
                       className="h-full w-full object-cover"
@@ -866,7 +874,7 @@ export default async function Home({ searchParams }) {
                 {platform.logo ? (
                   // Admin-editable image source — plain <img>, same reasoning as products/blog.
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={platform.logo} alt={platform.name} className="h-8 w-auto" />
+                  <img loading="lazy" src={platform.logo} alt={platform.name} className="h-8 w-auto" />
                 ) : (
                   <div className="h-8 w-24 rounded bg-gray-200 dark:bg-gray-800" title={platform.name} />
                 )}
@@ -949,12 +957,7 @@ export default async function Home({ searchParams }) {
                 >
                   <div className="relative aspect-video overflow-hidden bg-gray-100 dark:bg-gray-800">
                     {post.image && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={post.image}
-                        alt={post.title}
-                        className="h-full w-full object-cover"
-                      />
+                      <SmartImage src={post.image} alt={post.title} fill sizes="(min-width: 768px) 33vw, 100vw" quality={90} className="object-cover" />
                     )}
                   </div>
                   <div className="p-5">
@@ -1004,12 +1007,7 @@ export default async function Home({ searchParams }) {
                 >
                   <div className="relative aspect-video overflow-hidden bg-gray-100 dark:bg-gray-800">
                     {item.image && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={item.image}
-                        alt={item.title}
-                        className="h-full w-full object-cover"
-                      />
+                      <SmartImage src={item.image} alt={item.title} fill sizes="(min-width: 768px) 33vw, 100vw" quality={90} className="object-cover" />
                     )}
                   </div>
                   <div className="p-5">
@@ -1151,7 +1149,7 @@ export default async function Home({ searchParams }) {
               {certificationItems.map((cert) =>
                 cert.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img
+                  <img loading="lazy"
                     key={cert.id}
                     src={cert.image}
                     alt={cert.name}

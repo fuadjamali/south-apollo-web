@@ -24,7 +24,14 @@ const nextConfig = {
   poweredByHeader: false,
   // Pictures uploaded in Admin live in Vercel Blob; this lets next/image resize them.
   images: {
-    remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com" }],
+    remotePatterns: [
+      { protocol: "https", hostname: "*.public.blob.vercel-storage.com" },
+      // Doctors' photos, served by JafzBiz (components/SmartImage.js lists the same hosts).
+      { protocol: "https", hostname: "**.jafzbiz.com" },
+      { protocol: "https", hostname: "resocationbackend-production.up.railway.app" },
+    ],
+    // Uploads and doctor photos get a new address when they change, so a resized copy can be kept.
+    minimumCacheTTL: 60 * 60 * 24 * 30,
     // 90 for the home page's photos (components/SectionPhoto.js), which are frames from the clinic
     // film and go soft at the default 75; everything else keeps 75.
     qualities: [75, 90],

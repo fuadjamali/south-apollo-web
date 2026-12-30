@@ -459,6 +459,12 @@ Feature Config.
   `next.config.mjs` `images.qualities`). Their `sizes` hints are fractions of the screen width, so
   they stay right when the page width changes; fixed pixel hints made browsers fetch too-small
   pictures after the page was widened.
+- **Pictures from Admin and JafzBiz.** Show them with `components/SmartImage.js`, not a plain
+  `<img>`: it resizes pictures from the allowed hosts, loads them when near the screen, and falls
+  back to the original if resizing fails. A new host goes in both its `RESIZABLE` list and
+  `next.config.mjs` `images.remotePatterns` (tighter in one than the other gives a broken request,
+  then the fallback). A plain `<img>` without `loading="lazy"` is preloaded by React ahead of the
+  hero picture.
 - **Hero film.** `components/HomeHeroVideo.js` plays the film after the page has loaded, unless
   reduced motion or data saver is on. Screens under 1024px get the smaller copy
   (`public/videos/hero-loop-small.*`, about 0.8MB); replace both sizes together,
@@ -502,3 +508,7 @@ panel text/nav — see modules-blueprint.md 1.10 and 8.5) follow a lighter versi
 shape: a `lib/<feature>.js` with the same self-migrating schema and CRUD, but usually one admin
 page with an inline form per item rather than the full List/Create/Detail/Edit/Delete route
 tree, since these are small, fixed-shape lists (or singletons) rather than open-ended content.
+
+## Table checks run once per server
+
+Each `lib/*.js` reader used to run its `ensureTable`/`ensureRow` ("CREATE TABLE IF NOT EXISTS", "ADD COLUMN IF NOT EXISTS", seed row) before every read, so one home page view made well over a hundred database round trips. They are now wrapped in `once()` (`lib/db.js`): the check runs the first time a server instance needs it and is remembered after that. A new table or column added in code therefore shows up when the new deployment starts, which is when it is needed. `ensureSeeded` in `lib/navItems.js` and `lib/adminNavItems.js` is left alone on purpose, because it re-seeds an emptied menu.

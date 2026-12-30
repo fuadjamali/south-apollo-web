@@ -16,7 +16,6 @@ export default async function sitemap() {
   const entries = [
     {
       url: baseUrl,
-      lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 1,
     },
@@ -25,7 +24,6 @@ export default async function sitemap() {
   if (isEnabled("booking", moduleStates)) {
     entries.push({
       url: `${baseUrl}/booking`,
-      lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.7,
     });
@@ -34,7 +32,6 @@ export default async function sitemap() {
   if (isEnabled("reviews", moduleStates)) {
     entries.push({
       url: `${baseUrl}/leave-a-review`,
-      lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.3,
     });
@@ -63,14 +60,15 @@ export default async function sitemap() {
   }
 
   if (isEnabled("blog", moduleStates)) {
+    const posts = await getPosts();
     entries.push({
       url: `${baseUrl}/blog`,
-      lastModified: new Date(),
+      // The newest post's date, when there is one; a date is left out rather than guessed.
+      lastModified: posts[0] ? new Date(posts[0].published_date) : undefined,
       changeFrequency: "weekly",
       priority: 0.8,
     });
 
-    const posts = await getPosts();
     for (const post of posts) {
       entries.push({
         url: `${baseUrl}/blog/${post.slug}`,
@@ -84,7 +82,6 @@ export default async function sitemap() {
   if (isEnabled("team", moduleStates)) {
     entries.push({
       url: `${baseUrl}/team`,
-      lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.5,
     });
@@ -93,7 +90,6 @@ export default async function sitemap() {
   if (isEnabled("healthPackages", moduleStates)) {
     entries.push({
       url: `${baseUrl}/health-checkup`,
-      lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.8,
     });
@@ -104,7 +100,6 @@ export default async function sitemap() {
   if (directory && !directory.hideFromSearch) {
     entries.push({
       url: `${baseUrl}/doctors`,
-      lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.9,
     });
@@ -114,7 +109,7 @@ export default async function sitemap() {
       for (const doctor of directory.doctors) {
         entries.push({
           url: `${baseUrl}${doctor.page_url}`,
-          lastModified: doctor.updated_at ? new Date(doctor.updated_at) : new Date(),
+          lastModified: doctor.updated_at ? new Date(doctor.updated_at) : undefined,
           changeFrequency: "weekly",
           priority: 0.8,
         });
@@ -124,7 +119,7 @@ export default async function sitemap() {
         if (!directory.doctors.some((d) => d.specialty_id === specialty.id)) continue;
         entries.push({
           url: `${baseUrl}/specialties/${specialty.slug}`,
-          lastModified: changed.length ? new Date(Math.max(...changed)) : new Date(),
+          lastModified: changed.length ? new Date(Math.max(...changed)) : undefined,
           changeFrequency: "weekly",
           priority: 0.7,
         });
@@ -136,7 +131,7 @@ export default async function sitemap() {
     const photos = await getPhotos();
     entries.push({
       url: `${baseUrl}/gallery`,
-      lastModified: photos[0] ? new Date(photos[0].created_at) : new Date(),
+      lastModified: photos[0] ? new Date(photos[0].created_at) : undefined,
       changeFrequency: "weekly",
       priority: 0.6,
     });
@@ -145,7 +140,6 @@ export default async function sitemap() {
   if (isEnabled("newsEvents", moduleStates)) {
     entries.push({
       url: `${baseUrl}/news-events`,
-      lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.8,
     });

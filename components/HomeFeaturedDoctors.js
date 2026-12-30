@@ -1,5 +1,6 @@
 "use client";
 
+import SmartImage from "@/components/SmartImage";
 import { useEffect, useState } from "react";
 import { IconArrowRight } from "@tabler/icons-react";
 
@@ -60,16 +61,14 @@ export default function HomeFeaturedDoctors({ doctors }) {
           >
             <div className="relative aspect-square lg:aspect-[11/10] bg-[linear-gradient(180deg,#e9f1fd,#dce8f9)] dark:bg-none dark:bg-surface-alt">
               {doctor.photo ? (
-                // JafzBiz picture (any host) — plain <img>, same reasoning as the doctor finder.
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={doctor.photo} alt={doctor.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top" />
+                <SmartImage src={doctor.photo} alt={doctor.name} fill sizes="(min-width: 1024px) 270px, 50vw" quality={90} className="object-cover object-top" />
               ) : (
                 <span className="grid h-full w-full place-items-center text-4xl font-extrabold text-primary/60" aria-hidden="true">
                   {initials(doctor.nameEn)}
                 </span>
               )}
               {doctor.today && (
-                <span className="absolute left-3 top-3 rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-bold text-white">
+                <span className="absolute left-3 top-3 rounded-full bg-emerald-700 px-2.5 py-0.5 text-xs font-bold text-white">
                   {doctor.today}
                 </span>
               )}

@@ -12,6 +12,7 @@ import { getContactInfo } from "@/lib/contactInfo";
 import { getHealthCheckupPage } from "@/lib/healthPackages";
 import { getDoctorDirectory, hotlineFor } from "@/lib/doctorDirectory";
 import { doctorJsonLd, jsonLdText } from "@/lib/jafzbizMap";
+import { buildBreadcrumbJsonLd } from "@/lib/structuredData";
 
 // A doctor's own page, so a search for the doctor's name or specialty finds it.
 export const dynamic = "force-dynamic";
@@ -71,6 +72,16 @@ export default async function DoctorPage({ params }) {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(jsonLd) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLdText(buildBreadcrumbJsonLd([
+            { name: business.name, path: "/" },
+            { name: t("doctors.pageTitle"), path: "/doctors" },
+            { name: pick(doctor, "name", locale), path: doctor.page_url },
+          ])),
+        }}
+      />
       <SiteHeader {...headerProps} />
 
       <main className="mx-auto max-w-3xl px-6 py-10">
