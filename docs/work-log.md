@@ -1,6 +1,6 @@
 # Work Log
 
-Reconstructed from the full commit history (`git log`, all commits from 2026-08-11 to 2026-12-07) —
+Reconstructed from the full commit history (`git log`, all commits from 2026-08-11 to 2026-12-30) —
 **not a real timer**. Methodology: commits on the same date within 60 minutes of each other are
 grouped into one working session; each session gets a 20-minute buffer before its first commit
 and 10 minutes after its last (time spent before the first save and wrapping up after the last);
@@ -12,6 +12,39 @@ no timestamp trail for the clustering to see. Days flagged ⚠️ below contain 
 that almost certainly represents more real work than its cluster's estimate shows. Treat every
 number here as a floor, not a precise record — useful for a rough sense of where the time went,
 not for billing to the hour.
+
+## 2026-12-30 (~30m) ⚠️
+
+- **~20:07** — Faster pages and better search tags, released and checked live. One commit that
+  holds a PageSpeed review, a search-tag update and a database speed-up, so the real time is
+  well above the 30-minute floor.
+  - **PageSpeed (mobile report, 89):** the main cause was a slow first response from the server
+    (1.1 – 4.6 s). The rest were accessibility items and oversized pictures.
+  - **Database speed-up:** every reader ran "does this table and column exist" checks before each
+    read, over a hundred database round trips per home page view. They now run once per server
+    (`once()` in `lib/db.js`, 43 files); the two nav-menu seeders were left as they were. Page
+    content is not cached, so Admin edits still show at once. Locally the home page went from
+    about 0.15 s to 0.08 s; live, the first response went from 1.1 – 4.6 s to about 0.6 – 0.7 s.
+  - **Pictures:** gallery, blog, About and doctor pictures are now resized (new `SmartImage`,
+    Railway and JafzBiz hosts allowed in `next.config.mjs`, 30-day cache). The gallery loads
+    early when it is near the screen. Only the hero picture is preloaded, so it no longer
+    competes with the others for the first paint. All 32 home page pictures checked live.
+  - **Accessibility:** the gallery strip buttons have names; the green "Today" badge is darker.
+  - **Search tags:** the clinic is described as a medical clinic and diagnostic lab with logo,
+    founding year, service area, hotline, Facebook link and both branches; a site search action
+    for `/doctors`; breadcrumbs on doctor pages; site name and language in Open Graph; large
+    snippets allowed; the sitemap no longer says every page changed "just now". An optional
+    `GOOGLE_SITE_VERIFICATION` setting is read if set.
+  - 51 tests and the build passed.
+  - Still for the user: untick "Ask search engines not to list the doctor pages" in the JafzBiz
+    settings (all doctor pages are currently hidden from Google), reword the home description
+    that says "book appointments instantly", and run PageSpeed again.
+
+## 2026-12-08 (~30m)
+
+- **~02:45** — Bangla booking pages: session names, times, branch names and date digits are now
+  in Bangla (`minuteText`, `sessionLabel`, `branchLabel` in `lib/visitingDays.js`). One new
+  test; 51 tests passed. Released and checked live.
 
 ## 2026-12-07 (~6h 21m) ⚠️
 
@@ -361,8 +394,10 @@ not for billing to the hour.
 | 2026-09-29 | 1h 00m | 33h 24m |
 | 2026-11-30 | 1h 32m | 34h 56m |
 | 2026-12-03 | 0h 30m | 35h 26m |
-| 2026-12-07 | 6h 21m | **41h 47m** |
+| 2026-12-07 | 6h 21m | 41h 47m |
+| 2026-12-08 | 0h 30m | 42h 17m |
+| 2026-12-30 | 0h 30m | **42h 47m** |
 
-**Running total: ~41h 47m** across 22 working days (2026-08-11 → 2026-12-07) — a floor, not a
+**Running total: ~42h 47m** across 24 working days (2026-08-11 → 2026-12-30) — a floor, not a
 ceiling, per the caveats above. Not counted: work with no commit. Add a new dated entry per work
 session going forward; keep the newest at the top.
